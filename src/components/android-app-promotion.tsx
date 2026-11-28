@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Download, Smartphone, X } from "lucide-react";
-import { APK_PATH, isPromotionPath, promoMoment, PROMO_EVENT, showAppPromotion, DISMISS_MS, type PromoMoment } from "@/lib/android-app-promotion";
+import { APK_SIZE, APK_PATH, isPromotionPath, promoMoment, PROMO_EVENT, showAppPromotion, DISMISS_MS, type PromoMoment } from "@/lib/android-app-promotion";
 import { useAndroidAppContext } from "@/hooks/use-android-app-context";
 
 const DISMISSED = "bidblitz:android-promo-dismissed-v2";
@@ -75,7 +75,7 @@ export function AndroidAppPromotion() {
         <aside aria-label="BidBlitz Android app" className="border-b border-orange-500/30 bg-orange-500/10 text-foreground">
           <div className="page-container flex flex-wrap items-center gap-2 py-2 sm:gap-3">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-orange-600 text-white"><Smartphone className="size-5" aria-hidden="true" /></span>
-            <div className="min-w-0 flex-1"><p className="text-sm font-semibold leading-tight">Get the BidBlitz Android app</p><p className="text-xs leading-tight text-muted-foreground">Free · 3.7 MB · Same account</p></div>
+            <div className="min-w-0 flex-1"><p className="text-sm font-semibold leading-tight">Get the BidBlitz Android app</p><p className="text-xs leading-tight text-muted-foreground">Free · {APK_SIZE} · Same account</p></div>
             <a href={APK_PATH} download onClick={dismiss} className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg bg-orange-600 px-3 text-xs font-semibold text-white hover:bg-orange-700"><Download className="size-4" aria-hidden="true" /> Download APK</a>
             <button type="button" onClick={dismiss} aria-label="Dismiss app promotion for three days" className="flex size-9 shrink-0 items-center justify-center rounded-lg hover:bg-muted"><X className="size-4" aria-hidden="true" /></button>
           </div>

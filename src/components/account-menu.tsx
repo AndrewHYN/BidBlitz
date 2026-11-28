@@ -12,7 +12,7 @@ import { signOutAction } from "@/server/actions/auth";
 import { setMarketplaceEmailAlertsAction } from "@/server/actions/preferences";
 import { cn } from "@/lib/utils";
 import { useAndroidAppContext } from "@/hooks/use-android-app-context";
-import { APK_PATH } from "@/lib/android-app-promotion";
+import { APK_PATH, APK_SIZE } from "@/lib/android-app-promotion";
 import { chatPushEnabled, enableChatPush, disableChatPush } from "@/lib/chat-push-client";
 import type { HeaderUser } from "@/components/header-bar";
 
@@ -92,7 +92,7 @@ export function AccountMenu({ user }: { user: HeaderUser }) {
         </DropdownMenuLabel>
         {showDownload && (
           <DropdownMenuItem asChild className="mb-2 min-h-14 cursor-pointer gap-3 rounded-xl bg-orange-600 px-3 py-2 text-sm font-bold text-white hover:bg-orange-700 focus:bg-orange-700 focus:text-white [&_svg]:text-white">
-            <a href={APK_PATH} download data-testid="android-apk-menu"><Download className="size-5" /><span className="min-w-0 flex-1"><span className="block">Download Android app</span><span className="block text-xs font-normal text-white/90">Free APK · 3.7 MB</span></span><ChevronRight className="size-4" /></a>
+            <a href={APK_PATH} download data-testid="android-apk-menu"><Download className="size-5" /><span className="min-w-0 flex-1"><span className="block">Download Android app</span><span className="block text-xs font-normal text-white/90">Free APK · {APK_SIZE}</span></span><ChevronRight className="size-4" /></a>
           </DropdownMenuItem>
         )}
         <DropdownMenuLabel className={section}>Your account</DropdownMenuLabel>

@@ -1,5 +1,8 @@
+import release from "../../android/distribution/release.json";
+
 export const ANDROID_PACKAGE = "zw.co.bidblitz.app";
-export const APK_PATH = "/downloads/BidBlitz-1.0.0.apk";
+export const APK_PATH = "/downloads/BidBlitz-" + release.versionName + ".apk";
+export const APK_SIZE = (release.sizeBytes / 1_000_000).toFixed(1) + " MB";
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const DISMISS_MS = 3 * DAY_MS;
 

@@ -55,7 +55,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [{ source: "/:path*", headers: securityHeaders }, { source: "/downloads/android-release.json", headers: [{ key: "Cache-Control", value: "no-store" }] }];
   },
   async redirects() {
     return [

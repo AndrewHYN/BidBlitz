@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getUnreadCount } from "@/server/queries";
 import { HeaderBar, type HeaderUser } from "@/components/header-bar";
+import { AndroidAppStartup } from "@/components/android-app-startup";
 import { MarketplaceMessageAlerts } from "@/components/messages/marketplace-message-alerts";
 
 /**
@@ -62,6 +63,7 @@ export async function SiteHeader() {
   return (
     <>
       <HeaderBar user={headerUser} unreadCount={unreadCount} />
+      <AndroidAppStartup userId={user?.id ?? null} />
       {user && <MarketplaceMessageAlerts userId={user.id} />}
     </>
   );
