@@ -78,12 +78,12 @@ export function MarketplaceMessageAlerts({ userId }: { userId: string }) {
           if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
             if ("serviceWorker" in navigator) {
               void navigator.serviceWorker.register("/message-alert-sw.js").then((registration) =>
-                registration.showNotification(update.heading, {
+                registration.pushManager.getSubscription().then((subscription) => subscription ? undefined : registration.showNotification(update.heading, {
                   body: update.detail,
                   icon: "/brand/bidblitz-logo-512.png",
                   tag: `listing-chat-${conversationId}`,
                   data: { url },
-                })
+                }))
               ).catch(() => {
                 // The in-app toast remains available when mobile OS alerts are blocked.
               });

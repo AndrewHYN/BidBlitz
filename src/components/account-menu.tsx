@@ -13,6 +13,7 @@ import { setMarketplaceEmailAlertsAction } from "@/server/actions/preferences";
 import { cn } from "@/lib/utils";
 import { useAndroidAppContext } from "@/hooks/use-android-app-context";
 import { APK_PATH } from "@/lib/android-app-promotion";
+import { chatPushEnabled, enableChatPush, disableChatPush } from "@/lib/chat-push-client";
 import type { HeaderUser } from "@/components/header-bar";
 
 const row = "min-h-11 cursor-pointer gap-3 rounded-xl px-3 py-2 text-sm font-medium focus:bg-accent";
@@ -30,6 +31,8 @@ export function AccountMenu({ user }: { user: HeaderUser }) {
   const [email, setEmail] = useState(user.marketplaceEmailAlerts === true);
   const [permission, setPermission] = useState<BrowserPermission>("unsupported");
   const [pending, startTransition] = useTransition();
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
 
   function toggleEmail(next: boolean) {
     startTransition(async () => {
@@ -44,32 +47,30 @@ export function AccountMenu({ user }: { user: HeaderUser }) {
   }
 
   async function enableBrowserAlerts() {
-    const status = currentPermission();
-    if (status === "unsupported") {
-      toast.info("System alerts are unavailable on this device. In-app notifications still work.");
-      return;
-    }
-    if (status === "denied") {
-      toast.info("Allow notifications for BidBlitz in your browser site settings, then reopen this menu.");
-      return;
-    }
-    if (status === "granted") {
-      toast.info("System message alerts are already enabled while BidBlitz is open.");
-      return;
-    }
+    if (pushBusy) return;
+    setPushBusy(true);
     try {
-      const result = await Notification.requestPermission();
-      setPermission(result);
-      if (result === "granted") toast.success("System message alerts enabled while BidBlitz is open.");
-      else if (result === "denied") toast.info("Notifications are blocked. Change your browser site permissions to enable them.");
-      else toast.info("Permission was not granted. You can try again.");
-    } catch { toast.error("This browser could not enable alerts. In-app notifications still work."); }
+      if (pushEnabled) {
+        if (await disableChatPush()) { setPushEnabled(false); toast.success("System alerts disabled on this device."); }
+        else toast.error("Could not disable alerts. Try again.");
+      } else {
+        const result = await enableChatPush();
+        setPermission(currentPermission());
+        setPushEnabled(result === "enabled");
+        if (result === "enabled") toast.success("Background alerts enabled on this device.");
+        else if (result === "denied") toast.info("Allow notifications in your Android or browser settings.");
+        else if (result === "unsupported") toast.info("Background alerts are not supported by this browser.");
+        else toast.error("Could not enable background alerts. Try again.");
+      }
+    } catch { toast.error("Could not change system alerts. Try again."); }
+    finally { setPushBusy(false); }
   }
 
   return (
     <DropdownMenu onOpenChange={(open) => {
       if (open) {
         setPermission(currentPermission());
+        void chatPushEnabled().then(setPushEnabled).catch(() => setPushEnabled(false));
         if (!pending) setEmail(user.marketplaceEmailAlerts === true);
       }
     }}>
@@ -101,10 +102,10 @@ export function AccountMenu({ user }: { user: HeaderUser }) {
         <DropdownMenuSeparator />
         <DropdownMenuLabel className={section}>Notifications</DropdownMenuLabel>
         <DropdownMenuItem asChild className={row}><Link href="/notifications"><Bell className={icon} /><span className="flex-1">In-app notifications</span><ChevronRight className="size-4 text-muted-foreground" /></Link></DropdownMenuItem>
-        <DropdownMenuItem className={row} onSelect={(event) => { event.preventDefault(); void enableBrowserAlerts(); }}>
+        <DropdownMenuItem className={row} disabled={pushBusy} onSelect={(event) => { event.preventDefault(); void enableBrowserAlerts(); }}>
           <BellRing className={icon} />
-          <span className="min-w-0 flex-1"><span className="block">{permission === "granted" ? "System message alerts" : "Enable system alerts"}</span><span className="block text-xs font-normal text-muted-foreground">While BidBlitz is open</span></span>
-          <span className={cn("rounded-md px-1.5 py-1 text-[10px] font-semibold", permission === "granted" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-muted text-muted-foreground")}>{permission === "granted" ? "On" : permission === "denied" ? "Blocked" : permission === "unsupported" ? "Unavailable" : "Off"}</span>
+          <span className="min-w-0 flex-1"><span className="block">{pushEnabled ? "System message alerts" : "Enable system alerts"}</span><span className="block text-xs font-normal text-muted-foreground">{pushBusy ? "Updating…" : "Even when BidBlitz is closed"}</span></span>
+          <span className={cn("rounded-md px-1.5 py-1 text-[10px] font-semibold", pushEnabled ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-muted text-muted-foreground")}>{pushEnabled ? "On" : permission === "denied" ? "Blocked" : permission === "unsupported" ? "Unavailable" : "Off"}</span>
         </DropdownMenuItem>
         <DropdownMenuCheckboxItem checked={email} disabled={pending} onCheckedChange={toggleEmail}
           onSelect={(event) => event.preventDefault()}

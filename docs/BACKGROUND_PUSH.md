@@ -1,0 +1,3 @@
+# Background push
+
+Uses existing service-only chat_push_config and chat_push_devices tables and HMAC-authenticated database webhook. VAPID keys are generated once when a user enables system alerts. The app registers the service worker and push subscription on explicit opt-in. Delivery payloads omit personal content; expired subscriptions are removed. Sign-out revokes the device binding. The current TWA may show browser-attributed notifications; Android package attribution requires the signed notification-delegation release. The webhook is best effort; monitor delivery and add durable per-device retries before claiming guaranteed delivery.

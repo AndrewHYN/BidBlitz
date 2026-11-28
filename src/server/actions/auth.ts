@@ -7,6 +7,7 @@
  */
 
 import { revalidatePath } from "next/cache";
+import { disableChatPushAction } from "@/server/actions/chat-push";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient, createSignupClient } from "@/lib/supabase/server";
@@ -255,6 +256,8 @@ export async function signUpAction(input: {
 
 export async function signOutAction(): Promise<void> {
   const supabase = await createClient();
+  // Revoke this browser’s server-side push binding before ending its session.
+  try { await disableChatPushAction(); } catch { /* sign-out must remain possible */ }
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
   redirect("/");
