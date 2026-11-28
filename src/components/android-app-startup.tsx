@@ -20,7 +20,7 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
   const [offerNotifications, setOfferNotifications] = useState(false);
   const [busy, setBusy] = useState(false);
   const [ignored, setIgnored] = useState<string | null>(null);
-  const [updateDismissed, setUpdateDismissed] = useState<number | null>(null);
+  const [updateDismissed, setUpdateDismissed] = useState<{ version: number; at: number } | null>(null);
   const notifyKey = "bidblitz:notification-prompt-v1:" + (userId ?? "guest");
   const safePage = !/^\/(sell|messages|admin|auth|login|signup|forgot-password|reset-password)(\/|$)/.test(pathname);
   useEffect(() => {
@@ -36,7 +36,11 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
         const response = await fetch(RELEASE_PATH, { cache: "no-store", credentials: "same-origin" });
         if (!response.ok) return;
         const next: unknown = await response.json();
-        if (active && validRelease(next) && shouldOfferUpdate(installed, next, Number(read("bidblitz:update-dismissed:" + next.versionCode)) || 0, Date.now())) setRelease(next);
+        if (active && validRelease(next)) {
+          const now = Date.now();
+          setRelease(shouldOfferUpdate(installed, next, Number(read("bidblitz:update-dismissed:" + next.versionCode)) || 0, now) ? next : null);
+          setUpdateDismissed(previous => previous && now - previous.at < 24 * 60 * 60 * 1000 ? previous : null);
+        }
       } catch { /* App remains usable offline or if metadata is unavailable. */ }
     }
     void checkRelease();
@@ -57,12 +61,12 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
     return () => { active = false; };
   }, [context, userId, notifyKey]);
 
-  const update = context === "app" && safePage && release && updateDismissed !== release.versionCode ? release : null;
+  const update = context === "app" && safePage && release && updateDismissed?.version !== release.versionCode ? release : null;
   const notify = context === "app" && safePage && !update && !!userId && offerNotifications && ignored !== notifyKey;
   function dismissUpdate() {
     if (!update) return;
     snooze("bidblitz:update-dismissed:" + update.versionCode);
-    setUpdateDismissed(update.versionCode);
+    setUpdateDismissed({ version: update.versionCode, at: Date.now() });
   }
   function ignoreNotifications() {
     snooze(notifyKey);

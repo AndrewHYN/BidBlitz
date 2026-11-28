@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { describePush } from "@/lib/push-notice";
 import { deliverPush, validHook, UUID } from "@/server/push/web-push";
 
 export const runtime = "nodejs";
@@ -14,17 +15,21 @@ export async function POST(request: Request) {
   const { data: config, error: configError } = await admin.from("chat_push_config").select("hook_token,public_key,private_key").eq("id", 1).maybeSingle();
   if (configError || !config || !validHook(id, request.headers.get("authorization") ?? "", config.hook_token)) return json({ ok: false }, 401);
   if (!config.public_key || !config.private_key) return json({ ok: false, reason: "not_configured" }, 503);
-  const { data: n, error } = await admin.from("notifications").select("user_id,type,payload,read_at,created_at").eq("id", id).maybeSingle();
+  const { data: n, error } = await admin.from("notifications").select("user_id,type,payload,read_at,created_at,auction_id").eq("id", id).maybeSingle();
   if (error) return json({ ok: false }, 503);
   if (!n || n.read_at || Date.now() - Date.parse(n.created_at) > 30 * 60_000) return json({ ok: true, skipped: true });
-  const chatId = n.payload && typeof n.payload === "object" ? n.payload.listingChatId : null;
-  const message = n.type === "NEW_MESSAGE" && typeof chatId === "string" && UUID.test(chatId);
-  const listing = ["REVIEW_APPROVED", "REVIEW_REJECTED", "REVIEW_CHANGES_REQUESTED", "REVIEW_SUBMITTED", "STAFF_REVIEW_REQUIRED"].includes(n.type);
-  if (!message && !listing) return json({ ok: true, skipped: true });
+  const notice = describePush({ id, ...n });
+  if (!notice) return json({ ok: true, skipped: true });
+  if (notice.url.startsWith("/messages/")) {
+    const { data: prefs, error: prefError } = await admin.from("listing_chat_preferences").select("muted")
+      .eq("user_id", n.user_id).eq("conversation_id", notice.url.slice("/messages/".length)).maybeSingle();
+    if (prefError) return json({ ok: false }, 503);
+    if (prefs?.muted) return json({ ok: true, skipped: true });
+  }
   const { data: devices, error: deviceError } = await admin.from("chat_push_devices").select("endpoint,p256dh,auth_secret").eq("user_id", n.user_id).limit(20);
   if (deviceError) return json({ ok: false }, 503);
-  // No user-supplied title/message/identity appears on the lock screen.
-  const payload = JSON.stringify({ title: "BidBlitz", body: message ? "You have a new marketplace message." : "You have a listing review update.", url: message ? "/messages/" + chatId : "/notifications", tag: message ? "listing-chat-" + chatId : "bidblitz-" + id });
+  // Keep lock-screen copy useful but free of private conversation content.
+  const payload = JSON.stringify(notice);
   const vapid = { public_key: config.public_key, private_key: config.private_key };
   let sent = 0, expired = 0, failed = 0;
   await Promise.all((devices ?? []).map(async device => {
