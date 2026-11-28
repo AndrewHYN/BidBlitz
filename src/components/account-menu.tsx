@@ -121,7 +121,7 @@ export function AccountMenu({ user }: { user: HeaderUser }) {
         <DropdownMenuItem asChild className={row}><Link href="/dashboard/transactions"><Gavel className={icon} />Transactions</Link></DropdownMenuItem>
         {user.isAdmin && <DropdownMenuItem asChild className={row}><Link href="/admin" data-testid="admin-menu-link"><ShieldAlert className={icon} />Admin</Link></DropdownMenuItem>}
         <DropdownMenuSeparator />
-        <DropdownMenuItem className={row} variant="destructive" onSelect={(event) => { event.preventDefault(); void signOutAction(); }}>
+        <DropdownMenuItem className={row} variant="destructive" onSelect={(event) => { event.preventDefault(); void (async () => { try { await disableChatPush(); } catch { /* sign-out still proceeds */ } await signOutAction(); })(); }}>
           <LogOut className="size-5" />Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>
