@@ -13,7 +13,7 @@ let alertSequence = 0;
 /**
  * Foreground notifications: the message trigger writes a normal notifications row,
  * then Realtime wakes every signed-in tab without exposing a message body.
- * Browser OS notifications only work after the user opts in, and while a tab is open.
+ * System alerts are handled separately by the opt-in background push pipeline.
  */
 export function MarketplaceMessageAlerts({ userId }: { userId: string }) {
   const router = useRouter();
@@ -75,31 +75,9 @@ export function MarketplaceMessageAlerts({ userId }: { userId: string }) {
                 <span className="text-sm font-normal">{update.detail}</span></span>
             </Link>, { id: row.id }
           );
-          if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
-            if ("serviceWorker" in navigator) {
-              void navigator.serviceWorker.register("/message-alert-sw.js").then((registration) =>
-                registration.pushManager.getSubscription().then((subscription) => subscription ? undefined : registration.showNotification(update.heading, {
-                  body: update.detail,
-                  icon: "/brand/bidblitz-logo-512.png",
-                  tag: `listing-chat-${conversationId}`,
-                  data: { url },
-                }))
-              ).catch(() => {
-                // The in-app toast remains available when mobile OS alerts are blocked.
-              });
-            } else {
-              try {
-                const alert = new Notification(update.heading, {
-                  body: update.detail,
-                  icon: "/brand/bidblitz-logo-512.png",
-                  tag: `listing-chat-${conversationId}`,
-                });
-                alert.onclick = () => { window.focus(); router.push(url); alert.close(); };
-              } catch {
-                // No OS notification support: retain the in-app alert.
-              }
-            }
-          }
+          // Background system notifications are delivered only by the opted-in
+          // push pipeline. Realtime is reserved for the in-page toast so a
+          // user who disables system alerts cannot receive a duplicate OS alert.
         }
         router.refresh();
       })
