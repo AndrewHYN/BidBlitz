@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/auction/page-header";
 import { SettingsForm } from "@/components/auth/settings-form";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { AvatarUploader } from "@/components/profile/avatar-uploader";
+import { MarketingEmailPreference } from "@/components/auth/marketing-email-preference";
+import { hasMarketingConsent } from "@/lib/marketing/email-campaign";
 import { EmailPreferences } from "@/components/auth/email-preferences";
 import { getPreferencesAction } from "@/server/actions/preferences";
 import Link from "next/link";
@@ -30,6 +32,7 @@ export default async function SettingsPage() {
     .eq("id", user.id)
     .maybeSingle();
 
+  const marketing = await supabase.from("notification_preferences").select("marketplace_activity,marketing_opt_in_at,marketing_opt_out_at").eq("user_id",user.id).maybeSingle();
   // The auth trigger provisions a profile for every user; fall back rather
   // than bounce signed-in users if a row is ever missing.
   const fallbackName =
@@ -60,6 +63,7 @@ export default async function SettingsPage() {
         />
         <ChangePasswordForm />
         <EmailPreferences initial={await getPreferencesAction()} />
+        {!marketing.error && <MarketingEmailPreference initial={hasMarketingConsent(marketing.data)} />}
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border bg-card p-5 shadow-sm">
             <div className="flex items-start gap-3">

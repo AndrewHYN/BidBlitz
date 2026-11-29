@@ -84,3 +84,14 @@ export async function setMarketplaceEmailAlertsAction(
   revalidatePath("/settings");
   return { ok: true };
 }
+
+export async function setMarketingConsentAction(enabled: boolean): Promise<{ok:true}|{ok:false;message:string}> {
+  if(typeof enabled!=="boolean") return {ok:false,message:"Invalid preference."};
+  const supabase=await createClient();
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user) return {ok:false,message:"Sign in."};
+  const {error}=await supabase.from("notification_preferences").upsert({user_id:user.id,marketplace_activity:enabled,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  if(error) return {ok:false,message:"Could not save marketing preference."};
+  revalidatePath("/settings");
+  return {ok:true};
+}
