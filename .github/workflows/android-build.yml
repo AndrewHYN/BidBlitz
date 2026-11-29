@@ -1,0 +1,37 @@
+name: Android build validation
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android-build.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android-build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Android platform
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "JAVA_HOME=${JAVA_HOME_17_X64:?JDK 17 missing}" >> "$GITHUB_ENV"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Compile Android release (unsigned)
+        working-directory: android
+        run: bash gradlew --no-daemon :app:assembleRelease
+      - name: Verify package and version
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep "^package: name='zw.co.bidblitz.app'"
+          echo "Unsigned validation only. This workflow never publishes an APK."
