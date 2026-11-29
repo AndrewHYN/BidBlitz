@@ -1,12 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="false"
         android:icon="@mipmap/bidblitz"
         android:label="BidBlitz"
         android:theme="@android:style/Theme.Translucent.NoTitleBar"
         android:usesCleartextTraffic="false">
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
 
         <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
@@ -24,6 +26,17 @@
                 <data android:scheme="https" android:host="www.bidblitz.co.zw" android:pathPrefix="/messages" />
             </intent-filter>
         </activity>
+        <activity android:name=".NativePushActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="bidblitz" android:host="native-push" />
+            </intent-filter>
+        </activity>
+        <service android:name=".BidBlitzMessagingService" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+        </service>
         <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity"
             android:exported="false" />
         <!-- Android Browser Helper verifies the trusted browser token before

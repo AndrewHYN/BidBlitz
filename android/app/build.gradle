@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application' version '8.9.1'
+    id 'com.google.gms.google-services' version '4.4.4'
 }
 
 def bidblitzVersionCode = 2
@@ -20,4 +21,6 @@ android {
 
 dependencies {
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+    implementation platform('com.google.firebase:firebase-bom:34.10.0')
+    implementation 'com.google.firebase:firebase-messaging'
 }

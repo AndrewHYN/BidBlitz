@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { sendNativePush } from "@/server/push/firebase";
 import { describePush } from "@/lib/push-notice";
 import { deliverPush, validHook, UUID } from "@/server/push/web-push";
 
@@ -14,7 +15,6 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
   const { data: config, error: configError } = await admin.from("chat_push_config").select("hook_token,public_key,private_key").eq("id", 1).maybeSingle();
   if (configError || !config || !validHook(id, request.headers.get("authorization") ?? "", config.hook_token)) return json({ ok: false }, 401);
-  if (!config.public_key || !config.private_key) return json({ ok: false, reason: "not_configured" }, 503);
   const { data: n, error } = await admin.from("notifications").select("user_id,type,payload,read_at,created_at,auction_id").eq("id", id).maybeSingle();
   if (error) return json({ ok: false }, 503);
   if (!n || n.read_at || Date.now() - Date.parse(n.created_at) > 30 * 60_000) return json({ ok: true, skipped: true });
@@ -26,6 +26,18 @@ export async function POST(request: Request) {
     if (prefError) return json({ ok: false }, 503);
     if (prefs?.muted) return json({ ok: true, skipped: true });
   }
+  const { data: native, error: nativeError } = await admin.from("native_push_devices").select("session_id,token").eq("user_id", n.user_id).not("token", "is", null).limit(20);
+  let nativeSent = 0;
+  if (!nativeError) await Promise.all((native ?? []).map(async device => {
+    try {
+      const status = await sendNativePush(device.token, notice);
+      if (status === "sent") nativeSent++;
+      if (status === "expired") await admin.from("native_push_devices").delete().eq("session_id", device.session_id).eq("token", device.token);
+    } catch { /* preserve existing web push fallback */ }
+  }));
+  // Avoid duplicate alerts for users with an accepted native delivery.
+  if (nativeSent > 0) return json({ ok: true, sent: nativeSent, native: nativeSent });
+  if (!config.public_key || !config.private_key) return json({ ok: false, reason: "not_configured" }, 503);
   const { data: devices, error: deviceError } = await admin.from("chat_push_devices").select("endpoint,p256dh,auth_secret").eq("user_id", n.user_id).limit(20);
   if (deviceError) return json({ ok: false }, 503);
   // Keep lock-screen copy useful but free of private conversation content.

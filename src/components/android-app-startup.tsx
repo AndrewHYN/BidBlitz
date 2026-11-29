@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useAndroidAppContext } from "@/hooks/use-android-app-context";
 import { chatPushEnabled, enableChatPush } from "@/lib/chat-push-client";
 import { detectInstalledVersion, INSTALLED_VERSION_KEY, RELEASE_PATH, shouldOfferUpdate, validRelease, type AndroidRelease } from "@/lib/android-release";
+import { NativePushControls } from "@/components/native-push-controls";
 import { toast } from "sonner";
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
@@ -16,6 +17,7 @@ const snooze = (key: string) => { try { localStorage.setItem(key, String(Date.no
 export function AndroidAppStartup({ userId }: { userId: string | null }) {
   const context = useAndroidAppContext();
   const pathname = usePathname() ?? "";
+  const [nativeVersion, setNativeVersion] = useState(false);
   const [release, setRelease] = useState<AndroidRelease | null>(null);
   const [offerNotifications, setOfferNotifications] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -32,6 +34,7 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
         try { previous = sessionStorage.getItem(INSTALLED_VERSION_KEY); } catch { /* unavailable */ }
         const installed = detectInstalledVersion(location.search, document.referrer, previous);
         if (installed === null) return;
+        if (active) setNativeVersion(installed >= 2);
         try { sessionStorage.setItem(INSTALLED_VERSION_KEY, String(installed)); } catch { /* unavailable */ }
         const response = await fetch(RELEASE_PATH, { cache: "no-store", credentials: "same-origin" });
         if (!response.ok) return;
@@ -105,6 +108,7 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
             <DialogTitle className="text-xl font-bold">Enable system notifications</DialogTitle>
             <DialogDescription>Get new messages and listing review alerts on your phone, even when BidBlitz is closed. You can change this in your account menu.</DialogDescription>
           </DialogHeader>
+          {nativeVersion && <NativePushControls />}
           <button type="button" disabled={busy} onClick={() => void enableNotifications()} className="min-h-11 rounded-xl bg-orange-600 px-4 font-semibold text-white hover:bg-orange-700 disabled:opacity-60">{busy ? "Enabling…" : "Enable notifications"}</button>
           <button type="button" disabled={busy} onClick={ignoreNotifications} className="min-h-10 rounded-xl text-muted-foreground hover:bg-muted">Ignore for now</button>
         </DialogContent>}

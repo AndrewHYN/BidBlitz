@@ -23,3 +23,6 @@ The public release is controlled by android/distribution/release.json, not by th
 ## Notification operations
 
 Web Push now registers an opt-in device and sends marketplace messages and listing review events via the existing Supabase trigger. Tap the notification or its action to open the correct conversation, listing, or staff review queue. Notification copy deliberately excludes private message text. Muted conversations do not receive background push. Email preferences and the existing message email cooldown remain unchanged until device delivery is confirmed; merely installing an APK is not evidence of an active subscription. Direct FCM integration and native application attribution require additional configuration and a signed Android update.
+
+## Native Firebase delivery (unreleased)
+Android client configuration is included. Production server uses FIREBASE_SERVICE_ACCOUNT_JSON only; never commit the service account. Native pairing requires a signed-in browser session, a two-minute one-use code, Android permission, and device secret for token rotation. Native source must be built, signed with the original key, and tested before publication. Existing Web Push and email fallback stay available.

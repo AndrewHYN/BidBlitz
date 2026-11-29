@@ -7,6 +7,7 @@
  */
 
 import { revalidatePath } from "next/cache";
+import { disableNativePushAction } from "@/server/actions/native-push";
 import { disableChatPushAction } from "@/server/actions/chat-push";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -258,6 +259,7 @@ export async function signOutAction(): Promise<void> {
   const supabase = await createClient();
   // Revoke this browser’s server-side push binding before ending its session.
   try { await disableChatPushAction(); } catch { /* sign-out must remain possible */ }
+  try { await disableNativePushAction(); } catch { /* session deletion cascades */ }
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
   redirect("/");

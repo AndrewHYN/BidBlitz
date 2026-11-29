@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "685705208118",
+    "project_id": "bidblitz-9f942",
+    "storage_bucket": "bidblitz-9f942.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:685705208118:android:22fab68589fc2d86861397",
+        "android_client_info": {
+          "package_name": "zw.co.bidblitz.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOAQbEy-yNxjbeLpsNaUeM4vF6fA4GltY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
