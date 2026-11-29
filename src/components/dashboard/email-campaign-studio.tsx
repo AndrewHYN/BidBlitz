@@ -9,14 +9,14 @@ const presets=[
 const field="w-full rounded-xl border bg-background px-3 py-2.5 text-sm";
 export function EmailCampaignStudio(){
  const [draft,setDraft]=useState<Omit<Campaign,"id">>({...presets[0]});
- const [id,setId]=useState("");
+ const [id,setId]=useState(()=>crypto.randomUUID());
  const [count,setCount]=useState<number|null>(null);
  const [confirmed,setConfirmed]=useState(false);
  const [message,setMessage]=useState("");
  const [pending,start]=useTransition();
  const [history,setHistory]=useState<Awaited<ReturnType<typeof emailCampaignHistoryAction>>|null>(null);
  const [locked,setLocked]=useState(false);
- useEffect(()=>{setId(crypto.randomUUID());emailCampaignHistoryAction().then(setHistory).catch(()=>setHistory({ok:false,rows:[]}));},[]);
+ useEffect(()=>{emailCampaignHistoryAction().then(setHistory).catch(()=>setHistory({ok:false,rows:[]}));},[]);
  function update<K extends keyof Omit<Campaign,"id">>(key:K,value:Omit<Campaign,"id">[K]){setDraft(p=>({...p,[key]:value}));setConfirmed(false);if(key==="audience")setCount(null);}
  function refresh(){start(async()=>{setConfirmed(false);const r=await campaignAudienceAction(draft.audience);setCount(r.ok?r.count:null);setMessage(r.ok?"Audience refreshed.":r.message);});}
  function send(test:boolean){start(async()=>{try{const r=await submitEmailCampaignAction({...draft,id},count??0,test);setMessage(r.message);if(r.ok&&!test){setConfirmed(false);setLocked(true);setHistory(await emailCampaignHistoryAction());}}catch{setMessage("Request interrupted. Refresh history before retrying.");}});}
