@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AdminNav } from "@/components/dashboard/admin-nav";
 import { CampaignLinkBuilder } from "@/components/dashboard/campaign-link-builder";
 import { countFromQuery, queueLabel } from "@/lib/operations/queue-health";
+import { EmailCampaignStudio } from "@/components/dashboard/email-campaign-studio";
 import { CreateCampaignForm } from "@/components/dashboard/create-campaign-form";
 import { CampaignLifecycle } from "@/components/dashboard/campaign-lifecycle";
 import { CopyCampaignLink } from "@/components/dashboard/copy-campaign-link";
@@ -93,6 +94,7 @@ export default async function MarketingPage() {
         </div>
       </section>
 
+      {canManageCampaigns && <EmailCampaignStudio />}
       <section aria-label="Referral growth" className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.3fr)]">
         <div className="rounded-2xl border bg-card p-5 shadow-sm">
           <p className="text-xs font-extrabold uppercase tracking-widest text-muted-foreground">Generated invite codes</p>
