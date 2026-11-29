@@ -23,7 +23,13 @@ jobs:
           set -euo pipefail
           echo "JAVA_HOME=${JAVA_HOME_17_X64:?JDK 17 missing}" >> "$GITHUB_ENV"
           export JAVA_HOME="$JAVA_HOME_17_X64"
-          sdkmanager "platforms;android-36" "build-tools;35.0.0"
+          sdkroot="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sdkmanager="$(find "$sdkroot/cmdline-tools" -type f -path '*/bin/sdkmanager' 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$sdkmanager" ]; then
+            echo "Android command-line tools not installed on this runner"; exit 1
+          fi
+          echo "ANDROID_HOME=$sdkroot" >> "$GITHUB_ENV"
+          "$sdkmanager" --sdk_root="$sdkroot" "platforms;android-36" "build-tools;35.0.0"
       - name: Compile Android release (unsigned)
         working-directory: android
         run: bash gradlew --no-daemon :app:assembleRelease
