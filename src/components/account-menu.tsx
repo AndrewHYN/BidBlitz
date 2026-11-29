@@ -12,6 +12,9 @@ import { signOutAction } from "@/server/actions/auth";
 import { setMarketplaceEmailAlertsAction } from "@/server/actions/preferences";
 import { cn } from "@/lib/utils";
 import { useAndroidAppContext } from "@/hooks/use-android-app-context";
+import { INSTALLED_VERSION_KEY, detectInstalledVersion } from "@/lib/android-release";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { NativePushControls } from "@/components/native-push-controls";
 import { APK_PATH, APK_SIZE } from "@/lib/android-app-promotion";
 import { chatPushEnabled, enableChatPush, disableChatPush } from "@/lib/chat-push-client";
 import type { HeaderUser } from "@/components/header-bar";
@@ -33,6 +36,8 @@ export function AccountMenu({ user }: { user: HeaderUser }) {
   const [pending, startTransition] = useTransition();
   const [pushEnabled, setPushEnabled] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
+  const [nativeMenu, setNativeMenu] = useState(false);
+  const [nativeDialog, setNativeDialog] = useState(false);
 
   function toggleEmail(next: boolean) {
     startTransition(async () => {
@@ -67,9 +72,11 @@ export function AccountMenu({ user }: { user: HeaderUser }) {
   }
 
   return (
+    <>
     <DropdownMenu onOpenChange={(open) => {
       if (open) {
         setPermission(currentPermission());
+        try { setNativeMenu(appContext === "app" && (detectInstalledVersion(location.search, document.referrer, sessionStorage.getItem(INSTALLED_VERSION_KEY)) ?? 0) >= 2); } catch { setNativeMenu(false); }
         void chatPushEnabled().then(setPushEnabled).catch(() => setPushEnabled(false));
         if (!pending) setEmail(user.marketplaceEmailAlerts === true);
       }
@@ -107,6 +114,7 @@ export function AccountMenu({ user }: { user: HeaderUser }) {
           <span className="min-w-0 flex-1"><span className="block">{pushEnabled ? "System message alerts" : "Enable system alerts"}</span><span className="block text-xs font-normal text-muted-foreground">{pushBusy ? "Updating…" : "Even when BidBlitz is closed"}</span></span>
           <span className={cn("rounded-md px-1.5 py-1 text-[10px] font-semibold", pushEnabled ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-muted text-muted-foreground")}>{pushEnabled ? "On" : permission === "denied" ? "Blocked" : permission === "unsupported" ? "Unavailable" : "Off"}</span>
         </DropdownMenuItem>
+        {nativeMenu && <DropdownMenuItem className={row} onSelect={() => { setNativeDialog(true); }}><BellRing className={icon} /><span className="flex-1">Native Android alerts</span><ChevronRight className="size-4" /></DropdownMenuItem>}
         <DropdownMenuCheckboxItem checked={email} disabled={pending} onCheckedChange={toggleEmail}
           onSelect={(event) => event.preventDefault()}
           className={cn(row, "pr-3 [&>[data-slot=dropdown-menu-checkbox-item-indicator]]:hidden")}>
@@ -126,5 +134,7 @@ export function AccountMenu({ user }: { user: HeaderUser }) {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    <Dialog open={nativeDialog} onOpenChange={setNativeDialog}><DialogContent><DialogHeader><DialogTitle>Android notifications</DialogTitle><DialogDescription>Manage direct Android notification delivery on this device.</DialogDescription></DialogHeader><NativePushControls /></DialogContent></Dialog>
+    </>
   );
 }

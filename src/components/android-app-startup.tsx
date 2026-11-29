@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useAndroidAppContext } from "@/hooks/use-android-app-context";
 import { chatPushEnabled, enableChatPush } from "@/lib/chat-push-client";
 import { detectInstalledVersion, INSTALLED_VERSION_KEY, RELEASE_PATH, shouldOfferUpdate, validRelease, type AndroidRelease } from "@/lib/android-release";
+import { nativePushStateAction } from "@/server/actions/native-push";
 import { NativePushControls } from "@/components/native-push-controls";
 import { toast } from "sonner";
 
@@ -56,13 +57,13 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
     if (context !== "app" || !userId) return;
     let active = true;
     async function check() {
-      if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+      if (!nativeVersion && (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window))) return;
       if (Date.now() - (Number(read(notifyKey)) || 0) < WEEK) return;
-      try { if (!await chatPushEnabled() && active) setOfferNotifications(true); } catch { /* menu still available */ }
+      try { const enabled = nativeVersion ? await nativePushStateAction() : await chatPushEnabled(); if (active) setOfferNotifications(!enabled); } catch { /* menu still available */ }
     }
     void check();
     return () => { active = false; };
-  }, [context, userId, notifyKey]);
+  }, [context, userId, notifyKey, nativeVersion]);
 
   const update = context === "app" && safePage && release && updateDismissed?.version !== release.versionCode ? release : null;
   const notify = context === "app" && safePage && !update && !!userId && offerNotifications && ignored !== notifyKey;
@@ -108,8 +109,7 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
             <DialogTitle className="text-xl font-bold">Enable system notifications</DialogTitle>
             <DialogDescription>Get new messages and listing review alerts on your phone, even when BidBlitz is closed. You can change this in your account menu.</DialogDescription>
           </DialogHeader>
-          {nativeVersion && <NativePushControls />}
-          <button type="button" disabled={busy} onClick={() => void enableNotifications()} className="min-h-11 rounded-xl bg-orange-600 px-4 font-semibold text-white hover:bg-orange-700 disabled:opacity-60">{busy ? "Enabling…" : "Enable notifications"}</button>
+          {nativeVersion ? <NativePushControls onEnabled={() => setOfferNotifications(false)} /> : <button type="button" disabled={busy} onClick={() => void enableNotifications()} className="min-h-11 rounded-xl bg-orange-600 px-4 font-semibold text-white hover:bg-orange-700 disabled:opacity-60">{busy ? "Enabling…" : "Enable notifications"}</button>}
           <button type="button" disabled={busy} onClick={ignoreNotifications} className="min-h-10 rounded-xl text-muted-foreground hover:bg-muted">Ignore for now</button>
         </DialogContent>}
       </Dialog>

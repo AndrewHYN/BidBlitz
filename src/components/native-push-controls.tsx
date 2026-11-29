@@ -1,11 +1,17 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { beginNativePushAction, disableNativePushAction, nativePushStateAction } from "@/server/actions/native-push";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-export function NativePushControls() {
+export function NativePushControls({ onEnabled }: { onEnabled?: () => void } = {}) {
   const [code,setCode] = useState<string | null>(null);
   const [busy,setBusy] = useState(false);
+  useEffect(() => {
+    function check() { if (document.visibilityState === "visible") void nativePushStateAction().then(ok => { if (ok) { setCode(null); onEnabled?.(); } }).catch(() => {}); }
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => { document.removeEventListener("visibilitychange", check); window.removeEventListener("focus", check); };
+  }, [onEnabled]);
   async function prepare() {
     setBusy(true);
     try { const result = await beginNativePushAction(); setCode(result); if (!result) toast.error("Could not prepare native alerts."); }
