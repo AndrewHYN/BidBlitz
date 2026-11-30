@@ -1,8 +1,9 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0.0",
-  "sizeBytes": 3680855,
-  "sha256": "e79900f6702ed653ac9c9799c0bdef9e2b301a24016491a7a34ed91504b6a3d7",
-  "parts": 15,
-  "notes": "Original BidBlitz Android release."
+  "versionCode": 2,
+  "versionName": "1.1.0",
+  "sizeBytes": 5000637,
+  "sha256": "2c78c54311cf9f778d126db35179f9d0d4ba15b839a304dd6ea59970b8ab80e3",
+  "parts": 21,
+  "notes": "Native Android notifications and clickable alerts. One-time reinstall required for version 1.0.0.",
+  "reinstallBeforeVersionCode": 2
 }
