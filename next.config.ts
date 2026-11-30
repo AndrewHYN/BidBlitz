@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import androidRelease from "./android/distribution/release.json";
 
 /**
  * `next/image` may only optimise hosts that are listed here.
@@ -59,6 +60,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      ...(androidRelease.versionCode > 1 ? [{ source: "/downloads/BidBlitz-1.0.0.apk", destination: `/downloads/BidBlitz-${androidRelease.versionName}.apk`, permanent: false }] : []),
       { source: "/auction/:id", destination: "/listing/:id", statusCode: 301 as const },
       ...["bidblitz.co.zw", "bid-blitz-ten.vercel.app"].map((host) => ({
       source: "/:path*",
