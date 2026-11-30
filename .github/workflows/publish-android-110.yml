@@ -1,0 +1,52 @@
+name: Publish verified Android 1.1.0
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/publish-android-110.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+      - name: Retrieve previously verified signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 46528913977 --name BidBlitz-1.1.0-signed --dir "$RUNNER_TEMP/bidblitz-release"
+          cd "$RUNNER_TEMP/bidblitz-release"
+          echo "2c78c54311cf9f778d126db35179f9d0d4ba15b839a304dd6ea59970b8ab80e3  BidBlitz-1.1.0.apk" | sha256sum -c -
+          grep -F "certificate SHA-256 digest: d444fd3339b35f9d93a87740cf99e25e1e457949630f476c298568fad008a31a" certificate.txt
+      - name: Stage release atomically
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os
+          root=pathlib.Path("android/distribution")
+          meta=root/"release.json"
+          current=json.loads(meta.read_text())
+          if current["versionCode"] >= 2:
+              raise SystemExit("Already released or superseded; refusing overwrite")
+          apk=(pathlib.Path(os.environ["RUNNER_TEMP"])/"bidblitz-release/BidBlitz-1.1.0.apk").read_bytes()
+          assert len(apk)==5000637
+          digest=hashlib.sha256(apk).hexdigest()
+          assert digest=="2c78c54311cf9f778d126db35179f9d0d4ba15b839a304dd6ea59970b8ab80e3"
+          dst=root/"1.1.0"
+          dst.mkdir(exist_ok=True)
+          parts=[apk[i:i+250000] for i in range(0,len(apk),250000)]
+          for i,part in enumerate(parts): (dst/f"{i:02d}.part").write_bytes(part)
+          meta.write_text(json.dumps(dict(versionCode=2,versionName="1.1.0",sizeBytes=len(apk),sha256=digest,parts=len(parts),notes="Native Android notifications and clickable alerts. One-time reinstall required for version 1.0.0.",reinstallBeforeVersionCode=2),indent=2)+"\n")
+          PY
+          node scripts/assemble-android-apk.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f android/distribution/1.1.0 android/distribution/release.json
+          git commit -m "Publish verified BidBlitz Android 1.1.0"
+          git push origin HEAD:main
