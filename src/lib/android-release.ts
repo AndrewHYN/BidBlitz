@@ -4,7 +4,7 @@ export const RELEASE_PATH = "/downloads/android-release.json";
 export const INSTALLED_VERSION_KEY = "bidblitz:installed-android-version";
 export const LATEST_APK_PATH = "/downloads/BidBlitz-" + release.versionName + ".apk";
 export const LATEST_APK_SIZE = (release.sizeBytes / 1_000_000).toFixed(1) + " MB";
-export type AndroidRelease = { versionCode: number; versionName: string; downloadPath: string; sizeBytes: number; notes?: string };
+export type AndroidRelease = { versionCode: number; versionName: string; downloadPath: string; sizeBytes: number; notes?: string; reinstallBeforeVersionCode?: number };
 
 export function parseVersion(value: string | null): number | null {
   if (!value || !/^[1-9][0-9]{0,8}$/.test(value)) return null;
@@ -24,7 +24,8 @@ export function validRelease(input: unknown): input is AndroidRelease {
     typeof r.versionName === "string" && /^[0-9]+\.[0-9]+\.[0-9]+$/.test(r.versionName) &&
     r.downloadPath === "/downloads/BidBlitz-" + r.versionName + ".apk" &&
     Number.isSafeInteger(r.sizeBytes) && r.sizeBytes > 0 &&
-    (r.notes === undefined || typeof r.notes === "string");
+    (r.notes === undefined || typeof r.notes === "string") &&
+    (r.reinstallBeforeVersionCode === undefined || (Number.isSafeInteger(r.reinstallBeforeVersionCode) && r.reinstallBeforeVersionCode > 0 && r.reinstallBeforeVersionCode <= r.versionCode));
 }
 export function shouldOfferUpdate(installed: number | null, latest: AndroidRelease, dismissedAt: number, now: number) {
   return installed !== null && latest.versionCode > installed && now - dismissedAt >= 24 * 60 * 60 * 1000;

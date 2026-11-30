@@ -66,6 +66,9 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
   }, [context, userId, notifyKey, nativeVersion]);
 
   const update = context === "app" && safePage && release && updateDismissed?.version !== release.versionCode ? release : null;
+  const reinstall = !!update?.reinstallBeforeVersionCode && (() => {
+    try { return (detectInstalledVersion(location.search, document.referrer, sessionStorage.getItem(INSTALLED_VERSION_KEY)) ?? Infinity) < update.reinstallBeforeVersionCode; } catch { return false; }
+  })();
   const notify = context === "app" && safePage && !update && !!userId && offerNotifications && ignored !== notifyKey;
   function dismissUpdate() {
     if (!update) return;
@@ -99,7 +102,7 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
           </DialogHeader>
           <a href={update.downloadPath} download onClick={dismissUpdate} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 font-semibold text-white hover:bg-orange-700"><Download className="size-4" aria-hidden /> Update now · {(update.sizeBytes / 1_000_000).toFixed(1)} MB</a>
           <button type="button" onClick={dismissUpdate} className="min-h-10 rounded-xl text-muted-foreground hover:bg-muted">Cancel</button>
-          <p className="text-xs text-muted-foreground">Android will ask you to confirm installation. Your BidBlitz account stays the same.</p>
+          <p className="text-xs text-muted-foreground">{reinstall ? "Download the new APK first, then uninstall the old BidBlitz app and install the downloaded file. You may need to sign in again. Your online account, messages and listings remain intact." : "Android will ask you to confirm installation. Your BidBlitz account stays the same."}</p>
         </DialogContent>}
       </Dialog>
       <Dialog open={notify} onOpenChange={open => { if (!open && !busy) ignoreNotifications(); }}>

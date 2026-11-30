@@ -21,6 +21,6 @@ await mkdir(output, { recursive: true });
 await writeFile(join(output, filename), apk);
 await writeFile(join(output, "android-release.json"), JSON.stringify({
   versionCode: release.versionCode, versionName: release.versionName, sizeBytes: release.sizeBytes,
-  sha256: release.sha256, notes: release.notes, downloadPath: "/downloads/" + filename,
+  sha256: release.sha256, notes: release.notes, reinstallBeforeVersionCode: release.reinstallBeforeVersionCode, downloadPath: "/downloads/" + filename,
 }));
 console.log("Verified and staged BidBlitz Android " + release.versionName + " APK");

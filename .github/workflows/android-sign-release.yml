@@ -1,0 +1,63 @@
+name: Sign Android release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    if: github.ref == 'refs/heads/main'
+    environment: android-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Android platform
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "JAVA_HOME=${JAVA_HOME_17_X64:?JDK 17 missing}" >> "$GITHUB_ENV"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          sdkroot="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sdkmanager="$(find "$sdkroot/cmdline-tools" -type f -path '*/bin/sdkmanager' 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$sdkmanager" ]; then
+            echo "Android command-line tools not installed on this runner"; exit 1
+          fi
+          echo "ANDROID_HOME=$sdkroot" >> "$GITHUB_ENV"
+          "$sdkmanager" --sdk_root="$sdkroot" "platforms;android-36" "build-tools;35.0.0"
+      - name: Compile Android release (unsigned)
+        working-directory: android
+        run: bash gradlew --no-daemon :app:assembleRelease
+      - name: Sign and verify release
+        shell: bash
+        env:
+          BB_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          BB_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BB_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          BB_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${BB_KEYSTORE:?Configure ANDROID_KEYSTORE_BASE64 in android-release environment}"
+          : "${BB_STORE_PASSWORD:?Configure ANDROID_KEYSTORE_PASSWORD}"
+          : "${BB_KEY_PASSWORD:?Configure ANDROID_KEY_PASSWORD}"
+          : "${BB_ALIAS:?Configure ANDROID_KEY_ALIAS}"
+          keyfile="$(mktemp "$RUNNER_TEMP/bidblitz-key.XXXXXX")"
+          trap 'rm -f "$keyfile"' EXIT
+          printf '%s' "$BB_KEYSTORE" | base64 --decode > "$keyfile"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          apk=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          mkdir -p release-output
+          "$tools/apksigner" sign --ks "$keyfile" --ks-key-alias "$BB_ALIAS" --ks-pass env:BB_STORE_PASSWORD --key-pass env:BB_KEY_PASSWORD --out release-output/BidBlitz-1.1.0.apk "$apk"
+          "$tools/apksigner" verify --verbose --print-certs release-output/BidBlitz-1.1.0.apk | tee release-output/certificate.txt
+          "$tools/aapt" dump badging release-output/BidBlitz-1.1.0.apk | grep "^package: name='zw.co.bidblitz.app' versionCode='2' versionName='1.1.0'"
+          (cd release-output && sha256sum BidBlitz-1.1.0.apk > SHA256SUMS)
+          rm -f release-output/*.idsig
+      - name: Store verified signed installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BidBlitz-1.1.0-signed
+          path: release-output/
+          if-no-files-found: error
+          retention-days: 14

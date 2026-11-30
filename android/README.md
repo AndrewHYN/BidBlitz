@@ -26,3 +26,7 @@ Web Push now registers an opt-in device and sends marketplace messages and listi
 
 ## Native Firebase delivery (unreleased)
 Android client configuration is included. Production server uses FIREBASE_SERVICE_ACCOUNT_JSON only; never commit the service account. Native pairing requires a signed-in browser session, a two-minute one-use code, Android permission, and device secret for token rotation. Native source must be built, signed with the original key, and tested before publication. Existing Web Push and email fallback stay available.
+
+## One-time signing-key transition for 1.1.0
+
+If the original key cannot be recovered, release 1.1.0 only with the owner's backed-up replacement key. Do not claim it is an in-place upgrade from 1.0.0. In GitHub Settings > Environments, create android-release, restrict deployments to main, and add environment secrets ANDROID_KEYSTORE_BASE64 (base64 of the keystore), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_PASSWORD, ANDROID_KEY_ALIAS. Never put these values in repository files or logs. Run Actions > Sign Android release manually from main. Download only the signed APK and its certificate/checksum report. Before publishing, verify the certificate, add its fingerprint to public/.well-known/assetlinks.json (preserve the previous fingerprint), test fresh installation and native notifications on Android, and stage the signed APK and metadata with reinstallBeforeVersionCode: 2. The current release remains 1.0.0 until verified signed bytes are available. Future versions must retain the replacement key.
