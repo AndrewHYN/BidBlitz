@@ -24,7 +24,7 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
   const [busy, setBusy] = useState(false);
   const [ignored, setIgnored] = useState<string | null>(null);
   const [updateDismissed, setUpdateDismissed] = useState<{ version: number; at: number } | null>(null);
-  const notifyKey = "bidblitz:notification-prompt-v1:" + (userId ?? "guest");
+  const notifyKey = "bidblitz:notification-prompt-v2:" + (userId ?? "guest");
   const safePage = !/^\/(sell|messages|admin|auth|login|signup|forgot-password|reset-password)(\/|$)/.test(pathname);
   useEffect(() => {
     if (context !== "app") return;
@@ -100,7 +100,7 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
             <DialogTitle className="text-xl font-bold">New BidBlitz update available</DialogTitle>
             <DialogDescription>Version {update.versionName} is ready to install. {update.notes}</DialogDescription>
           </DialogHeader>
-          <a href={update.downloadPath} download onClick={dismissUpdate} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 font-semibold text-white hover:bg-orange-700"><Download className="size-4" aria-hidden /> Update now · {(update.sizeBytes / 1_000_000).toFixed(1)} MB</a>
+          <a href={update.downloadPath} download onClick={dismissUpdate} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 font-semibold text-white hover:bg-orange-700"><Download className="size-4" aria-hidden /> {reinstall ? "Download and reinstall" : "Update now"} · {(update.sizeBytes / 1_000_000).toFixed(1)} MB</a>
           <button type="button" onClick={dismissUpdate} className="min-h-10 rounded-xl text-muted-foreground hover:bg-muted">Cancel</button>
           <p className="text-xs text-muted-foreground">{reinstall ? "Download the new APK first, then uninstall the old BidBlitz app and install the downloaded file. You may need to sign in again. Your online account, messages and listings remain intact." : "Android will ask you to confirm installation. Your BidBlitz account stays the same."}</p>
         </DialogContent>}

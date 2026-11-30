@@ -47,6 +47,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .select("listing_id,buyer_id,seller_id,left_by").eq("id", id).maybeSingle();
   if (!thread || ![thread.buyer_id, thread.seller_id].includes(user.id)) return reply("Conversation unavailable.", 404);
 
+  const replyTo = request.headers.get("x-reply-to");
+  if (replyTo !== null && !z.uuid().safeParse(replyTo).success) return reply("Invalid reply.", 400);
+  if (replyTo) { const { data: quoted } = await db.from("listing_messages").select("id").eq("id", replyTo).eq("conversation_id", id).maybeSingle(); if (!quoted) return reply("That message is no longer available.", 404); }
   const retryKey = request.headers.get("idempotency-key");
   if (retryKey !== null && !z.uuidv4().safeParse(retryKey).success) return reply("Invalid upload reference.", 400);
   const messageId = retryKey ?? randomUUID();
@@ -96,9 +99,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (retryKey && (await findSent()).data) return Response.json({ ok: true });
     return reply("Couldn’t upload the attachment. Try again.", 502);
   }
-  const { error: send } = await admin.rpc("send_listing_chat_attachment", {
-    p_conversation_id: id, p_sender_id: user.id, p_message_id: messageId, p_kind: media.kind,
-  });
+  const args = { p_conversation_id: id, p_sender_id: user.id, p_message_id: messageId, p_kind: media.kind };
+  const { error: send } = replyTo ? await admin.rpc("send_listing_chat_attachment_reply", { ...args, p_reply_to_id: replyTo }) : await admin.rpc("send_listing_chat_attachment", args);
   if (send) {
     // A transport error can occur after the database commits. Preserve the
     // object unless a follow-up read confirms no message references it.

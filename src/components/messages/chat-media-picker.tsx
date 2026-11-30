@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AudioLines, ImagePlus, Mic, Square, Upload, X } from "lucide-react";
+import { AudioLines, Crop, ImagePlus, Mic, Square, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CHAT_AUDIO_TYPES, CHAT_IMAGE_TYPES, CHAT_MEDIA_LIMIT, chatMediaType } from "@/lib/chat-media";
+import { ChatPhotoCrop } from "./chat-photo-crop";
 import { preparePhoto, PHOTO_SOURCE_LIMIT } from "@/lib/prepare-photo";
 
 export type ChatMediaStatus = "idle" | "preparing" | "starting" | "recording";
@@ -155,7 +156,8 @@ export function ChatMediaPicker({ file, disabled, onFile, onError, onStatus }: {
   );
 }
 
-export function ChatMediaPreview({ file, disabled, onRemove }: { file: File; disabled: boolean; onRemove: () => void }) {
+export function ChatMediaPreview({ file, disabled, onRemove, onCrop }: { file: File; disabled: boolean; onRemove: () => void; onCrop?: (file: File) => void }) {
+  const [cropOpen, setCropOpen] = useState(false);
   const previewRef = useCallback((node: HTMLImageElement | HTMLAudioElement | null) => {
     if (!node) return;
     const url = URL.createObjectURL(file);
@@ -174,6 +176,8 @@ export function ChatMediaPreview({ file, disabled, onRemove }: { file: File; dis
       ) : <AudioLines className="size-5 shrink-0" aria-hidden />}
       {isImage ? <span className="min-w-0 flex-1 truncate text-sm">Photo ready to send</span>
         : <audio controls preload="metadata" ref={previewRef} className="h-10 min-w-0 flex-1" aria-label="Preview audio" />}
+      {isImage && onCrop && <Button type="button" size="icon" variant="ghost" aria-label="Crop photo" disabled={disabled} onClick={() => setCropOpen(true)}><Crop /></Button>}
+      {cropOpen && onCrop && <ChatPhotoCrop file={file} onClose={() => setCropOpen(false)} onCrop={onCrop} />}
       <Button type="button" size="icon" variant="ghost" aria-label="Remove attachment" disabled={disabled} onClick={onRemove}><X aria-hidden /></Button>
     </div>
   );

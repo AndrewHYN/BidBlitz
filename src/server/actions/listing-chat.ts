@@ -11,6 +11,7 @@ const conversationInput = z.object({
 });
 const sendInput = z.object({
   conversationId: z.uuid(),
+  replyToId: z.uuid().optional(),
   body: z.string().trim().min(1, "Write a message.").max(2000),
 });
 
@@ -19,6 +20,7 @@ export type ListingChatResult =
   | { ok: false; message: string };
 
 function chatError(code?: string): string {
+  if (code === "invalid_reply") return "That message is no longer available to reply to.";
   if (code === "chat_closed") return "Someone left this chat. They can rejoin from Messages.";
   if (code === "rate_limited") return "Too many messages. Please try again later.";
   if (code === "account_banned") return "This account cannot send messages.";
@@ -81,10 +83,9 @@ export async function sendListingChatAction(input: unknown): Promise<ListingChat
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, message: "Sign in to send a message." };
 
-  const { error } = await supabase.rpc("send_listing_message", {
-    p_conversation_id: parsed.data.conversationId,
-    p_body: parsed.data.body,
-  });
+  const { error } = parsed.data.replyToId
+    ? await supabase.rpc("send_listing_reply", { p_conversation_id: parsed.data.conversationId, p_body: parsed.data.body, p_reply_to_id: parsed.data.replyToId })
+    : await supabase.rpc("send_listing_message", { p_conversation_id: parsed.data.conversationId, p_body: parsed.data.body });
   if (error) return { ok: false, message: chatError(error.message) };
   revalidatePath("/messages");
   revalidatePath(`/messages/${parsed.data.conversationId}`);
