@@ -29,11 +29,12 @@ export function HomeLocationPicker({ location, defaultLocation }: { location: st
   );
 }
 
-export function SignupLocationForm({ initial }: { initial: string }) {
+export function SignupLocationForm({ initial, next }: { initial: string; next: string }) {
   const [error, action, pending] = useActionState(saveSignupLocation, null);
 
   return (
     <form action={action} className="space-y-4">
+      <input type="hidden" name="next" value={next} />
       <MarketplaceLocationField id="account-location" initial={initial} />
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <Button type="submit" disabled={pending}>Save location</Button>

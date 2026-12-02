@@ -132,14 +132,16 @@ describe("signUpAction", () => {
     const result = await signUpAction({
       acceptedTerms: true, email: EMAIL, password: "longenough",
       displayName: "New User", phone: "",
+      redirectTo: "/sell",
     });
     expect(result).toEqual({ ok: true });
     const client = vi.mocked(createSignupClient).mock.results[0].value as {
-      auth: { signUp: { mock: { calls: Array<Array<{ options: { data: Record<string, string> } }>> } } };
+      auth: { signUp: { mock: { calls: Array<Array<{ options: { data: Record<string, string>; emailRedirectTo: string } }>> } } };
     };
     const data = client.auth.signUp.mock.calls[0][0].options.data;
     expect(data.payout_phone_e164).toBeUndefined();
     expect(data.accepted_terms_version).toBe("2026-11-16");
+    expect(new URL(client.auth.signUp.mock.calls[0][0].options.emailRedirectTo).searchParams.get("next")).toBe("/sell");
   });
 
   it("a fresh signup succeeds and spends none of the failure budget", async () => {

@@ -8,6 +8,7 @@ import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { useMounted } from "@/hooks/use-mounted";
 import { PROMO_EVENT } from "@/lib/android-app-promotion";
 import { MIN_PASSWORD_LENGTH } from "@/lib/validation";
+import { withNext } from "@/lib/safe-next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,7 +25,7 @@ function isNextRedirect(err: unknown): boolean {
   );
 }
 
-export function SignupForm() {
+export function SignupForm({ redirectTo }: { redirectTo?: string }) {
   const [error, setError] = useState<string | null>(null);
   // `isPending` from `useTransition` deliberately does NOT gate the button: a
   // transition update is not flushed synchronously, so a fast double-click can
@@ -79,7 +80,7 @@ export function SignupForm() {
     setError(null);
     startTransition(async () => {
       try {
-        const result = await signUpAction({ email, password, displayName, phone, location, acceptedTerms });
+        const result = await signUpAction({ email, password, displayName, phone, location, acceptedTerms, redirectTo });
         if (!result.ok) {
           setError(result.rejection.message);
           return;
@@ -106,7 +107,7 @@ export function SignupForm() {
       // The action answers the same generic success for known and unknown
       // addresses (enumeration safety lives server-side), so reaching here
       // always means "check your inbox" — never an account-exists signal.
-      const result = await resendConfirmationAction({ email: sentTo });
+      const result = await resendConfirmationAction({ email: sentTo, redirectTo });
       if (!result.ok) {
         setResendError(result.rejection.message);
         return;
@@ -163,7 +164,7 @@ export function SignupForm() {
           </div>
         )}
         <Button asChild className="w-full">
-          <Link href="/login">Go to sign in</Link>
+          <Link href={withNext("/login", redirectTo)}>Go to sign in</Link>
         </Button>
       </div>
     );
@@ -203,7 +204,7 @@ export function SignupForm() {
         </div>
       )}
 
-      <GoogleSignInButton next="/welcome-location" />
+      <GoogleSignInButton next={withNext("/welcome-location", redirectTo)} />
       <p className="text-xs leading-5 text-muted-foreground">
         By continuing with Google, you can review our <Link href="/terms" className="underline">Terms</Link>
         and <Link href="/privacy" className="underline">Privacy Policy</Link>. Google sign-in may
@@ -305,7 +306,7 @@ export function SignupForm() {
 
       <p className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-primary hover:underline">
+        <Link href={withNext("/login", redirectTo)} className="font-medium text-primary hover:underline">
           Sign in
         </Link>
       </p>

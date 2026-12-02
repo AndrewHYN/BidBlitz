@@ -13,7 +13,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient, createSignupClient } from "@/lib/supabase/server";
 import { absoluteUrl } from "@/lib/site-url";
-import { safeNext } from "@/lib/safe-next";
+import { safeNext, withNext } from "@/lib/safe-next";
 import { AUTH_LIMIT, peekRateLimit, rateLimit } from "@/server/rate-limit";
 import type { BidRejection } from "@/server/errors";
 import { MIN_PASSWORD_LENGTH } from "@/lib/validation";
@@ -223,7 +223,7 @@ export async function signUpAction(input: {
       },
       // Canonical origin, trailing slash stripped (site-url.ts) — otherwise
       // confirmation links point at "//auth/callback" and miss the route.
-      emailRedirectTo: absoluteUrl("/auth/callback"),
+      emailRedirectTo: absoluteUrl(withNext("/auth/callback", input.redirectTo)),
     },
   });
 
@@ -415,6 +415,7 @@ export async function requestPasswordResetAction(input: {
  */
 export async function resendConfirmationAction(input: {
   email: string;
+  redirectTo?: string;
 }): Promise<{ ok: true } | { ok: false; rejection: BidRejection }> {
   const email = input.email.trim().toLowerCase();
   if (!email) {
@@ -433,7 +434,7 @@ export async function resendConfirmationAction(input: {
     options: {
       // Same canonical callback as signUpAction: the confirmation link must
       // land on the route that completes email-link sign-ins.
-      emailRedirectTo: absoluteUrl("/auth/callback"),
+      emailRedirectTo: absoluteUrl(withNext("/auth/callback", input.redirectTo)),
     },
   });
 
