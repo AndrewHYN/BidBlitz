@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const buyerSteps = [
   { icon: Search, title: "Find an item", body: "Search by item, category, price or location." },
-  { icon: MessageCircle, title: "Talk to the seller", body: "Call or WhatsApp to confirm availability, condition and price." },
+  { icon: MessageCircle, title: "Talk to the seller", body: "Sign in to message the seller or request their contact number. Confirm availability, condition and price before paying." },
   { icon: MapPin, title: "Inspect and pay", body: "Agree on collection or delivery. Check the item and pay the seller by cash or an agreed mobile wallet." },
 ];
 const sellerSteps = [

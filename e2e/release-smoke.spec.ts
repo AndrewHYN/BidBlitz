@@ -56,6 +56,18 @@ const PROTECTED_ROUTES = [
 ] as const;
 
 test.describe("release visual smoke", () => {
+  test("new sellers keep their listing destination through signup", async ({ page }) => {
+    await page.goto("/for-sellers");
+    await page.getByRole("link", { name: "Post a free listing" }).click();
+    await expect(page).toHaveURL(/\/login\?next=/);
+    expect(new URL(page.url()).searchParams.get("next")).toBe("/sell");
+    await page.getByRole("link", { name: /create an account/i }).click();
+    await expect(page).toHaveURL(/\/signup\?next=/);
+    expect(new URL(page.url()).searchParams.get("next")).toBe("/sell");
+    await expect(page.getByRole("link", { name: /^sign in$/i }).last())
+      .toHaveAttribute("href", "/login?next=%2Fsell");
+  });
+
   test("footer links are reachable on small and large screens", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto("/help");

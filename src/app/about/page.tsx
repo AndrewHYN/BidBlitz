@@ -14,7 +14,7 @@ export default function AboutPage() {
     <div className="page-container space-y-6 py-8 sm:py-12">
       <PageHeader title="About BidBlitz" description="A Zimbabwean marketplace for local buying and selling." />
       <div className="max-w-2xl space-y-4 text-sm leading-7 text-muted-foreground">
-        <p>Sellers post new or used items with photos, an asking price and a contact number. Buyers can search by location and reach the seller by phone or WhatsApp.</p>
+        <p>Sellers post new or used items with photos, an asking price and a contact number. Buyers can search by location, then sign in to message the seller or request their contact number.</p>
         <p>Both sides agree on payment and handover directly. If something looks wrong, use Report on the listing or <Link href="/help" className="font-medium text-primary underline">contact BidBlitz support</Link>.</p>
       </div>
       <div className="flex flex-wrap gap-2">

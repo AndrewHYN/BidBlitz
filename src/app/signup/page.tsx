@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SignupForm } from "@/components/auth/signup-form";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { safeNext } from "@/lib/safe-next";
 
 export const metadata: Metadata = {
   title: "Create account",
@@ -8,14 +9,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function SignupPage() {
+export default async function SignupPage({ searchParams }: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const { next } = await searchParams;
+  const redirectTo = safeNext(typeof next === "string" ? next : undefined, "");
   return (
     <AuthShell
       eyebrow="Join BidBlitz"
       title="Sell what you no longer need."
-      description="Create a free account to post items and save listings. Anyone can browse and contact a seller."
+      description="Browse without an account. Create a free account to post items, save listings and contact sellers."
     >
-      <SignupForm />
+      <SignupForm redirectTo={redirectTo} />
     </AuthShell>
   );
 }

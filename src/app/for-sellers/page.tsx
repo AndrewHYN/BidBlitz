@@ -45,7 +45,7 @@ export default function ForSellersPage() {
         <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
           Have a phone, laptop, gaming console, appliance or something else to sell?
           Post a fixed-price listing on BidBlitz at no charge. Buyers find your item
-          and contact you directly by phone or WhatsApp.
+          and can sign in to message you or request your contact number.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button asChild size="lg"><Link href="/sell">Post a free listing</Link></Button>

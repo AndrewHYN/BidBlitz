@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { withNext } from "@/lib/safe-next";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRoundPlus } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { signInAction, requestEmailLoginCodeAction, verifyEmailLoginCodeAction } from "@/server/actions/auth";
@@ -289,7 +290,7 @@ export function LoginForm({
         <UserRoundPlus className="size-4 text-amber-300" aria-hidden />
         <span className="text-slate-300">New to BidBlitz?</span>
         <Link
-          href="/signup"
+          href={withNext("/signup", redirectTo === "/browse" ? undefined : redirectTo)}
           className="inline-flex min-h-10 items-center gap-1 font-bold text-[#FFB648] underline-offset-4 hover:text-[#FFD18D] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
         >
           Create an account <ArrowRight className="size-4" aria-hidden />

@@ -29,3 +29,8 @@ export function safeNext(
   if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return fallback; // http:, javascript:, …
   return v;
 }
+
+export function withNext(path: string, value?: string | null): string {
+  const next = safeNext(value, "");
+  return next ? `${path}?next=${encodeURIComponent(next)}` : path;
+}
