@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
@@ -9,19 +9,21 @@ import { MarketplaceViewTracker } from "@/components/marketplace-view-tracker";
 import { CANONICAL_SITE_URL as SITE_URL } from "@/lib/site-url";
 import { serializeJsonLd, siteStructuredData } from "@/lib/structured-data";
 
-const geistSans = Geist({
-  variable: "--font-sans",
+const inter = Inter({
+  variable: "--bidblitz-sans",
   subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-mono",
+  variable: "--bidblitz-mono",
   subsets: ["latin"],
 });
 
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 const siteUrl = SITE_URL;
+const siteTitle = "BidBlitz Zimbabwe | Buy & Sell Locally";
+const siteDescription = "Browse products and services across Zimbabwe, post your own listing, or message a seller on BidBlitz.";
 
 /**
  * Site-wide defaults, deliberately NOT stating an explicit
@@ -36,24 +38,22 @@ const baseMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
   manifest: "/app-promotion.webmanifest",
   title: {
-    default: "Buy and Sell in Zimbabwe | BidBlitz Marketplace",
+    default: siteTitle,
     template: "%s · BidBlitz",
   },
-  description:
-    "Browse items for sale across Zimbabwe. Contact the seller directly and agree on cash, EcoCash or another mobile wallet.",
+  description: siteDescription,
   openGraph: {
     type: "website",
     siteName: "BidBlitz",
-    title: "Buy and Sell in Zimbabwe | BidBlitz Marketplace",
-    description:
-      "List an item for sale or shop local listings in Zimbabwe. Call or WhatsApp sellers directly.",
+    title: siteTitle,
+    description: siteDescription,
     url: siteUrl,
     images: [{ url: `${siteUrl}/brand/bidblitz-logo-512.png`, width: 512, height: 512, alt: "BidBlitz" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buy and Sell in Zimbabwe | BidBlitz Marketplace",
-    description: "Buy and sell locally in Zimbabwe on BidBlitz.",
+    title: siteTitle,
+    description: siteDescription,
     images: [`${siteUrl}/brand/bidblitz-logo-512.png`],
   },
 };
@@ -108,7 +108,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
        * in-page anchors, which is where it is wanted.
        */
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         {/*

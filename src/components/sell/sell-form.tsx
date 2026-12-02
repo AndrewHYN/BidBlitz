@@ -252,7 +252,7 @@ export function SellForm({
             <Label htmlFor="sell-category">Category</Label>
             <CategoryPicker categories={categories} value={categoryId} onChange={setCategoryId}
               titleHint={title} kind="AUCTION" invalid={Boolean(errors.categoryId)} />
-            <FieldError messages={errors.categoryId} />
+            <div id="sell-category-error"><FieldError messages={errors.categoryId} /></div>
           </div>
 
           <div className="space-y-1.5">

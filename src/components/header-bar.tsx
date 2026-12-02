@@ -316,8 +316,8 @@ export function HeaderBar({
 
   return (
     <>
-    <header data-site-header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
-      <div className="page-container flex h-16 items-center gap-3">
+    <header data-site-header className="sticky top-0 z-40 border-b border-primary/25 bg-background/95 backdrop-blur-md">
+      <div data-nosnippet="" className="page-container flex h-16 items-center gap-3">
         <Link
           href="/"
           onClick={closeMenu}
@@ -347,18 +347,25 @@ export function HeaderBar({
 
         <form
           onSubmit={submitSearch}
+          action="/browse"
           method="get"
+          role="search"
+          aria-label="Search from navigation"
           className="ml-auto hidden min-w-0 flex-1 max-w-md md:flex"
         >
           <div className="relative w-full">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+              name="q"
+              type="search"
               value={term}
               onChange={(e) => setTerm(e.target.value)}
               placeholder="Search listings…"
               aria-label="Search listings"
-              className="pl-9"
+              className="h-11 pr-12"
             />
+            <button type="submit" aria-label="Search" className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-lg text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+              <Search className="size-4" aria-hidden />
+            </button>
           </div>
         </form>
 

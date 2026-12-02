@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BriefcaseBusiness, Gavel, Tag } from "lucide-react";
+import { BriefcaseBusiness, Check, Gavel, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PUBLIC_AUCTIONS_ENABLED } from "@/lib/launch-features";
 import { DirectListingForm } from "@/components/sell/direct-listing-form";
@@ -26,23 +26,24 @@ export function ListingTypeChooser({ categories, defaultLocation }: {
     <div className="space-y-4 sm:space-y-5">
       <div role="group" aria-label="Choose listing type" className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">What are you posting?</p>
-        <div className={"grid gap-2.5 " + (PUBLIC_AUCTIONS_ENABLED ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2")}>
+        <div className={"grid gap-2.5 " + (PUBLIC_AUCTIONS_ENABLED ? "sm:grid-cols-3" : "min-[400px]:grid-cols-2")}>
           {options.map(({ kind: option, title, summary, icon: Icon }) => (
             <button key={option} type="button" onClick={() => setKind(option)}
               aria-pressed={option === kind} data-testid={"listing-kind-" + option.toLowerCase()}
               className={cn(
                 "flex min-h-20 min-w-0 items-center gap-2.5 rounded-xl border px-3 py-3 text-left shadow-xs transition-[border-color,box-shadow,background-color] hover:border-primary/60 hover:shadow-sm",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-4",
-                kind === option ? "border-primary/75 bg-primary/5 ring-1 ring-primary/20" : "border-border/80 bg-card"
+                kind === option ? "bidblitz-surface ring-1 ring-primary/30" : "border-input bg-card"
               )}>
               <span className={cn(
                 "grid size-9 shrink-0 place-items-center rounded-lg border",
-                kind === option ? "border-primary/25 bg-primary/10 text-primary" : "border-border/80 bg-muted/50 text-muted-foreground"
+                kind === option ? "border-primary bg-primary text-primary-foreground" : "border-input bg-muted text-foreground"
               )}><Icon className="size-4" aria-hidden /></span>
               <span className="min-w-0">
                 <span className="block text-sm font-semibold leading-5 text-foreground">{title}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">{summary}</span>
               </span>
+              {kind === option && <Check className="ml-auto size-4 shrink-0 text-primary" aria-hidden />}
             </button>
           ))}
         </div>
