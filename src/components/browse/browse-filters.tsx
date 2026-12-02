@@ -185,7 +185,7 @@ export function BrowseFilters({
     <section
       data-testid="browse-filters"
       aria-label="Filter listings"
-      className="space-y-4 rounded-xl border bg-card p-4 shadow-sm sm:p-5"
+      className="bidblitz-surface space-y-4 rounded-2xl border p-4 sm:p-5"
     >
       <div role="group" aria-label="Listing type" className={`grid ${PUBLIC_AUCTIONS_ENABLED ? "grid-cols-4" : "grid-cols-3"} gap-1 rounded-lg bg-muted p-1`}>
         {[
@@ -197,8 +197,8 @@ export function BrowseFilters({
           <button type="button" key={label} aria-pressed={values.kind === key}
             onClick={() => patch({ kind: key })}
             className={values.kind === key
-              ? "min-h-10 rounded-md bg-background px-1 text-xs font-semibold shadow-sm sm:text-sm"
-              : "min-h-10 rounded-md px-1 text-xs font-medium text-muted-foreground hover:text-foreground sm:text-sm"}>
+              ? "min-h-11 rounded-md bg-background px-1 text-xs font-semibold text-foreground ring-1 ring-inset ring-primary/65 sm:text-sm"
+              : "min-h-11 rounded-md px-1 text-xs font-medium text-muted-foreground hover:text-foreground sm:text-sm"}>
             {label}
           </button>
         ))}
@@ -255,7 +255,7 @@ export function BrowseFilters({
       className="space-y-4"
     >
         <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-56 flex-1 space-y-1.5">
+          <div className="min-w-0 flex-[1_1_14rem] space-y-1.5">
             <Label htmlFor="browse-q">Search</Label>
             <Input
               id="browse-q"

@@ -60,8 +60,8 @@ function FooterLinks({ links }: { links: (typeof COLUMNS)[number]["links"] }) {
 
 export function SiteFooter() {
   return (
-    <footer data-site-footer className="mt-auto border-t bg-card">
-      <div className="page-container pb-4 pt-6 sm:py-9">
+    <footer data-site-footer className="mt-auto border-t border-primary/25 bg-card">
+      <div data-nosnippet="" className="page-container pb-4 pt-6 sm:py-9">
         <div className="grid gap-4 sm:grid-cols-2 sm:gap-7 lg:grid-cols-[1.15fr_1fr_1fr_1fr]">
           <div>
             <Link href="/" aria-label="BidBlitz" className="inline-flex min-h-11 items-center gap-2.5 rounded-lg text-lg font-bold tracking-tight">

@@ -25,7 +25,7 @@ function OfferEditor({ offer }: { offer: Offer }) {
 
   return (
     <div className="rounded-xl border bg-background/75 p-4">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-bold">{offer.days}-day promotion</p>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -33,11 +33,12 @@ function OfferEditor({ offer }: { offer: Offer }) {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Label htmlFor={`promotion-enabled-${offer.days}`} className="text-xs">
+          <Label htmlFor={`promotion-enabled-${offer.days}`} className="text-xs font-semibold text-foreground">
             {enabled ? "Available" : "Disabled"}
           </Label>
           <Switch
             id={`promotion-enabled-${offer.days}`}
+            aria-label={`Enable ${offer.days}-day promotion`}
             checked={enabled}
             onCheckedChange={setEnabled}
             disabled={pending}

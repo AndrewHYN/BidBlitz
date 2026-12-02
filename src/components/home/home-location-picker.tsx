@@ -11,12 +11,12 @@ export function HomeLocationPicker({ location, defaultLocation }: { location: st
   const [error, action, pending] = useActionState(setHomeLocation, null);
 
   return (
-    <>
-      <Button type="button" variant="outline" size="icon" popoverTarget="home-location-panel" aria-haspopup="dialog"
-        aria-label={`Change location, currently ${location ?? "All Zimbabwe"}`} title={`Change location · ${location ?? "All Zimbabwe"}`}>
-        <MapPin className="size-5" aria-hidden />
-      </Button>
-      <HomeFilterPanel id="home-location-panel" title="Listing location">
+      <HomeFilterPanel id="home-location-panel" title="Listing location" trigger={{
+        size: "icon",
+        children: <MapPin className="size-5" aria-hidden />,
+        "aria-label": `Change location, currently ${location ?? "All Zimbabwe"}`,
+        title: `Change location · ${location ?? "All Zimbabwe"}`,
+      }}>
         <form action={action} className="space-y-3">
           <MarketplaceLocationField id="home-location" initial={location ?? defaultLocation} />
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
@@ -26,7 +26,6 @@ export function HomeLocationPicker({ location, defaultLocation }: { location: st
           </div>
         </form>
       </HomeFilterPanel>
-    </>
   );
 }
 

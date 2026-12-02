@@ -67,9 +67,10 @@ export function CategoryPicker({
         aria-label={selected ? "Category: " + selected.name + ". Tap to search or change category" : "Search or choose a category"}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? "sell-category-error" : undefined}
+        data-invalid={invalid ? "" : undefined}
         onClick={() => onOpenChange(true)}
-        className="group flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-input bg-background px-4 text-left shadow-sm transition-[border-color,box-shadow] hover:border-primary/70 hover:shadow-md focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive"
+        className="group flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-input bg-background px-4 text-left shadow-sm transition-[border-color,box-shadow] hover:border-primary/70 hover:shadow-md focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-invalid:border-destructive"
       >
         <span className="flex min-w-0 items-center gap-3">
           <Search className="size-5 shrink-0 text-primary" aria-hidden />

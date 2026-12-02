@@ -15,7 +15,6 @@ import { CategoryChips } from "@/components/home/category-chips";
 import { HomeDiscovery } from "@/components/marketplace/discovery-sections";
 
 export const metadata: Metadata = {
-  title: { absolute: "Buy and Sell in Zimbabwe | BidBlitz Marketplace" },
   alternates: { canonical: "/" },
 };
 
@@ -49,7 +48,7 @@ export default async function HomePage() {
         )}
       </section>
       <HomeDiscovery listings={[...listings, ...otherListings]} categories={categories} />
-      <section aria-labelledby="browse-zimbabwe" className="rounded-2xl border bg-card/70 p-5 sm:p-7">
+      <section aria-labelledby="browse-zimbabwe" className="bidblitz-surface rounded-2xl border p-5 sm:p-7">
         <h2 id="browse-zimbabwe" className="text-lg font-bold tracking-tight sm:text-xl">Find buyers, items and services near you</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
           Explore items for sale in Harare, discover independent service providers around Zimbabwe,

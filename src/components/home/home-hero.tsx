@@ -5,11 +5,14 @@ import { Input } from "@/components/ui/input";
 
 export function HomeHero({ locationPicker }: { locationPicker: React.ReactNode }) {
   return (
-    <section data-testid="home-hero" className="space-y-3">
+    <section data-testid="home-hero" className="bidblitz-surface space-y-4 rounded-2xl border p-4 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Marketplace<span className="sr-only"> in Zimbabwe</span></h1>
         {locationPicker}
       </div>
+      <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        Browse products and services across Zimbabwe, post your own listing, or message a seller on BidBlitz.
+      </p>
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
         <form action="/browse" method="get" role="search" aria-label="Search the marketplace" className="relative">
           <label htmlFor="home-q" className="sr-only">Search listings</label>

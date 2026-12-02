@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { LayoutGrid } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { HomeFilterPanel } from "@/components/home/home-filter-panel";
 import { categoryIcon } from "@/lib/category-icons";
 import { groupedCategories } from "@/lib/category-taxonomy";
@@ -26,14 +25,14 @@ export function CategoryChips({ categories }: { categories: HomeCategory[] }) {
     ) })).filter((section) => section.categories.length > 0);
 
   return (
-    <>
-      <Button type="button" variant="ghost" popoverTarget="home-category-panel" aria-haspopup="dialog" className="gap-1.5 px-2 text-sm">
-        <LayoutGrid aria-hidden /> Categories
-      </Button>
-      <HomeFilterPanel id="home-category-panel" title="Browse by category">
+      <HomeFilterPanel id="home-category-panel" title="Browse by category" trigger={{
+        children: <><LayoutGrid aria-hidden /> Categories</>,
+        className: "min-h-11 gap-2 border-primary/35 px-3 text-sm",
+      }}>
         <div className="mb-3">
-          <Input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
-            aria-label="Find a category" placeholder="Find a category..." />
+          <label htmlFor="home-category-search" className="mb-2 block text-sm font-medium">Find a category</label>
+          <Input id="home-category-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+            autoComplete="off" placeholder="e.g. Phones or laptops" className="h-11 bg-background" />
         </div>
         <nav data-testid="home-category-chips" aria-label="Browse by category" className="space-y-3">
           {groups.map((section) => (
@@ -58,6 +57,5 @@ export function CategoryChips({ categories }: { categories: HomeCategory[] }) {
           {groups.length === 0 && <p className="py-5 text-center text-sm text-muted-foreground">No categories found.</p>}
         </nav>
       </HomeFilterPanel>
-    </>
   );
 }

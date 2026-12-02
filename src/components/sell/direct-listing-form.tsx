@@ -20,8 +20,8 @@ const fieldClass = "space-y-2";
 
 function SectionHead({ number, title, detail }: { number: string; title: string; detail: string }) {
   return (
-    <header className="flex items-start gap-3 border-b border-border/65 bg-muted/20 px-4 py-4 sm:px-6">
-      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-xs font-bold text-primary">{number}</span>
+    <header className="bidblitz-surface flex items-start gap-3 border-b px-4 py-4 sm:px-6">
+      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-xs font-bold text-primary-foreground">{number}</span>
       <div className="min-w-0">
         <h2 className="text-base font-bold tracking-tight text-foreground sm:text-lg">{title}</h2>
         <p className="mt-0.5 text-xs leading-5 text-muted-foreground sm:text-sm">{detail}</p>
@@ -125,7 +125,7 @@ export function DirectListingForm({ categories, listingKind = "SALE", defaultLoc
                 No exact category? That’s fine. Use a specific title and description so buyers can still find your listing.
               </p>
             )}
-            {error("categoryId")}
+            <div id="sell-category-error">{error("categoryId")}</div>
           </div>
         </div>
       </section>
