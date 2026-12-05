@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, ChevronDown, MapPin } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { FacebookItemField } from "./facebook-item-field";
+import { listingDescriptionFromForm } from "@/lib/facebook-marketplace";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -54,13 +56,15 @@ export function DirectListingForm({ categories, listingKind = "SALE", defaultLoc
       return;
     }
     const fields = new FormData(event.currentTarget);
+    const description = listingDescriptionFromForm(fields);
+    if ("error" in description) { setMessage(description.error); return; }
     const price = parseMoneyToMinor(String(fields.get("price") ?? ""));
     startTransition(async () => {
       try {
         const result = await createDirectListingAction({
           listingKind,
           title: fields.get("title"),
-          description: fields.get("description"),
+          description: description.value,
           categoryId,
           condition: fields.get("condition"),
           location: fields.get("location"),
@@ -112,6 +116,7 @@ export function DirectListingForm({ categories, listingKind = "SALE", defaultLoc
                 : "Include the specifications, condition, faults and what comes with the item."} />
             {error("description")}
           </div>
+          {listingKind === "SALE" && <FacebookItemField />}
           <div className={fieldClass}>
             <Label htmlFor="sell-category" className="text-sm font-semibold">Category</Label>
             <CategoryPicker categories={categories} value={categoryId} onChange={(value) => {

@@ -47,6 +47,9 @@ export default function ForSellersPage() {
           Post a fixed-price listing on BidBlitz at no charge. Buyers find your item
           and can sign in to message you or request your contact number.
         </p>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
+          Already on Facebook Marketplace? Add your original item link when you list here. Buyers can contact you on BidBlitz or open the same item on Facebook.
+        </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button asChild size="lg"><Link href="/sell">Post a free listing</Link></Button>
           <Button asChild size="lg" variant="outline"><Link href="/how-it-works">How it works</Link></Button>

@@ -37,7 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const open = await supabase
       .from("auctions")
-      .select("id, updated_at")
+      .select("id, updated_at, listing_kind, starting_bid_minor")
       .eq("is_direct", true)
       .in("status", [...OPEN_STATUSES])
       .is("archived_at", null)
@@ -53,7 +53,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-    return [...STATIC_ROUTES, ...openUrls];
+    const hasBudgetItems = open.data?.some(row => row.listing_kind === "SALE" && row.starting_bid_minor <= 5000);
+    return [...STATIC_ROUTES, ...(hasBudgetItems ? [{ url: `${siteUrl}/finds/under-50`, changeFrequency: "daily" as const, priority: 0.8 }] : []), ...openUrls];
   } catch (error) {
     console.error("[sitemap]", error);
     return STATIC_ROUTES;

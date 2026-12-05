@@ -29,7 +29,11 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
   useEffect(() => {
     if (context !== "app") return;
     let active = true;
+    let checking = false;
+    let lastCheck = 0;
     async function checkRelease() {
+      if (checking || Date.now() - lastCheck < 15 * 60_000) return;
+      checking = true;
       try {
         let previous: string | null = null;
         try { previous = sessionStorage.getItem(INSTALLED_VERSION_KEY); } catch { /* unavailable */ }
@@ -41,11 +45,13 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
         if (!response.ok) return;
         const next: unknown = await response.json();
         if (active && validRelease(next)) {
+          lastCheck = Date.now();
           const now = Date.now();
           setRelease(shouldOfferUpdate(installed, next, Number(read("bidblitz:update-dismissed:" + next.versionCode)) || 0, now) ? next : null);
           setUpdateDismissed(previous => previous && now - previous.at < 24 * 60 * 60 * 1000 ? previous : null);
         }
-      } catch { /* App remains usable offline or if metadata is unavailable. */ }
+      } catch { /* Retry a failed check when the app next comes into view. */ }
+      finally { checking = false; }
     }
     void checkRelease();
     function onVisible() { if (document.visibilityState === "visible") void checkRelease(); }

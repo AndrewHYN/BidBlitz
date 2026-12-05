@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { MapPin, Search, SlidersHorizontal, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
+import { buildBrowseUrl, type BrowseFilterValues } from "@/lib/browse-url";
+export { buildBrowseUrl, type BrowseFilterValues } from "@/lib/browse-url";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,20 +38,6 @@ import { formatMoney, money, parseMoneyToMinor } from "@/lib/money";
  * a synchronising effect.
  */
 
-export type BrowseFilterValues = {
-  kind: "" | "SALE" | "AUCTION" | "SERVICE";
-  q: string;
-  /** category slug, "" = all */
-  category: string;
-  /** condition value, "" = all */
-  condition: string;
-  min: string;
-  max: string;
-  sort: string;
-  location?: string;
-  recent?: boolean;
-};
-
 export type CategoryOption = {
   slug: string;
   name: string;
@@ -58,24 +46,6 @@ export type CategoryOption = {
 
 /** Radix Select items cannot hold an empty-string value; "all" is our sentinel. */
 const ALL = "all";
-
-export function buildBrowseUrl(values: BrowseFilterValues): string {
-  const params = new URLSearchParams();
-  if (values.kind) params.set("kind", values.kind);
-  const q = values.q.trim();
-  if (q) params.set("q", q);
-  if (values.category) params.set("category", values.category);
-  if (values.condition) params.set("condition", values.condition);
-  const min = values.min.trim();
-  if (min) params.set("min", min);
-  const max = values.max.trim();
-  if (max) params.set("max", max);
-  if (values.location?.trim()) params.set("location", values.location.trim());
-  if (values.recent) params.set("recent", "1");
-  params.set("sort", values.sort || "newest");
-  // No `page` here: any filter change resets to page 1 by construction.
-  return `/browse?${params.toString()}`;
-}
 
 /**
  * The URL keeps whole minor units (the server contract), but the controls

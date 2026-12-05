@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/auction/page-header";
 import { Button } from "@/components/ui/button";
 import { HomeHero } from "@/components/home/home-hero";
 import { CategoryChips } from "@/components/home/category-chips";
+import { SavedSearches } from "@/components/browse/saved-searches";
 import { HomeDiscovery } from "@/components/marketplace/discovery-sections";
 
 export const metadata: Metadata = {
@@ -29,6 +30,7 @@ export default async function HomePage() {
   return (
     <div className="page-container space-y-5 py-4 sm:space-y-7 sm:py-7">
       <HomeHero locationPicker={<HomeLocationPicker key={location ?? "national"} location={location} defaultLocation={defaultLocation} />} />
+      <SavedSearches />
       <section aria-labelledby="latest-listings" className="space-y-2 border-t pt-2 sm:space-y-3">
         <div className="flex min-h-11 items-center justify-between gap-2">
           <h2 id="latest-listings" className="min-w-0 text-lg font-bold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-xl">{location ? `Latest in ${location}` : "Latest listings"}</h2>

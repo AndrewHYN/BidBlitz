@@ -30,6 +30,7 @@ export function HomeHero({ locationPicker }: { locationPicker: React.ReactNode }
           </Button>
         </div>
       </div>
+      <Link href="/finds/under-50" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Shop finds for US$50 and under</Link>
     </section>
   );
 }

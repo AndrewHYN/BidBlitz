@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { FacebookItemField } from "./facebook-item-field";
+import { listingDescriptionFromForm, readMarketplaceLink } from "@/lib/facebook-marketplace";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { parseMoneyToMinor } from "@/lib/money";
@@ -26,10 +28,14 @@ export function EditDirectListing({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
+  const original = kind === "SALE" ? readMarketplaceLink(description) : { text: description, url: null };
+
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     const values = new FormData(event.currentTarget);
+    const edited = listingDescriptionFromForm(values);
+    if ("error" in edited) { setError(edited.error); return; }
     const priceMinor = parseMoneyToMinor(String(values.get("price") ?? ""));
     if (priceMinor === null) {
       setError("Enter a price in USD, such as 70 or 70.50.");
@@ -41,7 +47,7 @@ export function EditDirectListing({
         const result = await editDirectListingAction({
           auctionId: id, updatedAt,
           title: String(values.get("title") ?? ""),
-          description: String(values.get("description") ?? ""),
+          description: edited.value,
           priceMinor: priceMinor.toString(),
         });
         if (!result.ok) {
@@ -74,8 +80,9 @@ export function EditDirectListing({
             </label>
             <label className="block space-y-1.5 text-sm font-medium">
               <span>Description</span>
-              <Textarea name="description" defaultValue={description} rows={6} minLength={10} maxLength={5000} required />
+              <Textarea name="description" defaultValue={original.text} rows={6} minLength={10} maxLength={5000} required />
             </label>
+            {kind === "SALE" && <FacebookItemField value={original.url} />}
             <label className="block max-w-48 space-y-1.5 text-sm font-medium">
               <span>{kind === "SERVICE" ? "Starting service price (USD)" : "Asking price (USD)"}</span>
               <Input name="price" inputMode="decimal" defaultValue={price} className="h-12 text-base" required />

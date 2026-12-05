@@ -24,6 +24,7 @@ import { ShareButton } from "@/components/auction/share-button";
 import { WatchButton } from "@/components/auction/watch-button";
 import { ConditionBadge } from "@/components/auction/status-badge";
 import { fulfilmentMethodLabels } from "@/lib/validation";
+import { readMarketplaceLink } from "@/lib/facebook-marketplace";
 import { publicListingLocation } from "@/lib/listing-display";
 
 type Props = { params: Promise<{ id: string }> };
@@ -41,7 +42,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   // Seller-supplied copy can be extremely short; give Google a useful,
   // factual summary without inventing product claims.
-  const sellerCopy = detail.auction.description.replace(/\s+/g, " ").trim();
+  const body = detail.auction.listing_kind === "SALE" ? readMarketplaceLink(detail.auction.description).text : detail.auction.description;
+  const sellerCopy = body.replace(/\s+/g, " ").trim();
   const listingLocation = publicListingLocation(detail.auction.location);
   const context = [
     detail.auction.title,
@@ -117,7 +119,9 @@ export default async function AuctionPage({ params }: Props) {
     isDirect: auction.is_direct,
     id: auction.id,
     title: auction.title,
-    description: auction.description,
+    description: auction.listing_kind === "SALE" ? readMarketplaceLink(auction.description).text : auction.description,
+    isService: auction.listing_kind === "SERVICE",
+    serviceUnavailable: auction.service_availability === "UNAVAILABLE",
     status: auction.status,
     currency: auction.currency,
     currentBidMinor: auction.current_bid_minor,

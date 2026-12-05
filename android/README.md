@@ -1,32 +1,42 @@
 # BidBlitz for Android
 
-The launcher opens https://www.bidblitz.co.zw/ in a Trusted Web Activity using Google's Android Browser Helper. The browser handles sign-in, cookies, file selection and outbound links. The marketplace requires an internet connection. A browser with Custom Tabs support can show its toolbar if it cannot verify the domain.
+The Android app opens [the live BidBlitz marketplace](https://www.bidblitz.co.zw/) in a Trusted Web Activity. Website releases appear in the app. Changes to Android permissions, Firebase integration, intent filters or other native code require a signed Android release.
 
-## Build and sign
+## Set up a Windows development PC
 
-Install JDK 17, Android SDK Platform 36 and Build Tools 35.0.0. From this directory, run `./gradlew :app:assembleRelease`. The unsigned APK is under `app/build/outputs/apk/release/`.
+1. Install [Git for Windows](https://git-scm.com/downloads/win), [VS Code](https://code.visualstudio.com/download) and [Node.js](https://nodejs.org/en/download). Use Node 22.x to match the repository's quality workflow. Open a new PowerShell window after installation.
+2. Install [Android Studio](https://developer.android.com/studio) and [Temurin JDK 17 for Windows x64](https://adoptium.net/temurin/releases/?version=17). Set JAVA_HOME to the JDK 17 folder. In Android Studio choose it as the Gradle JDK.
+3. In Android Studio's SDK Manager, install Android SDK Platform 36, Platform-Tools and Build-Tools 35.0.0. Enable “Show Package Details” to select that build-tools version. Add the SDK's platform-tools folder to your Windows PATH for adb. Set ANDROID_HOME to the SDK location shown in SDK Manager if you build from PowerShell.
+4. Clone the project and install web dependencies.
 
-Sign the APK with Android Build Tools `apksigner sign --ks /private/path/bidblitz-release.p12 --ks-key-alias bidblitz --out BidBlitz.apk app/build/outputs/apk/release/app-release-unsigned.apk`. Enter the keystore password when prompted. Run `apksigner verify --verbose --print-certs BidBlitz.apk` and compare its SHA-256 certificate fingerprint with `../public/.well-known/assetlinks.json`.
+   ```powershell
+   git clone https://github.com/AndrewHYN/BidBlitz.git
+   cd BidBlitz
+   npm ci
+   Copy-Item .env.example .env.local
+   ```
 
-Keep the release key private. Retain the application ID and signing key and increase the version code in `app/build.gradle` for future APK updates. If Google Play App Signing is enabled later, add the Play app-signing certificate fingerprint to the domain association before distributing through Play.
+   For local browsing, set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local to your development project's values. Set NEXT_PUBLIC_SITE_URL to http://localhost:3000. Run `npm run dev` and open that address. Use the development project for test listings. See [.env.example](../.env.example) for optional integrations.
+5. Open the repository's android directory as an Android Studio project and sync Gradle. On your Galaxy A54, tap **Settings → About phone → Software information → Build number** seven times. In **Developer options**, enable USB debugging. Connect a data-capable USB cable, unlock the phone and accept the debugging prompt. If Windows cannot see it, install the [Samsung USB driver](https://developer.samsung.com/android-usb-driver).
 
-## 1.1.0 notification release (source only)
+   ```powershell
+   adb devices
+   cd android
+   .\gradlew.bat :app:assembleDebug
+   ```
 
-Adds Android notification permission, Android Browser Helper notification delegation, verified message deep links, and a launch-context marker to suppress website app-download nudges. Do not distribute the unsigned output or replace the current download until a release signed with the original key is verified and tested on Android 13+.
+   The debug APK uses a development signing key. Use a test device or emulator for debug installation if the published app is installed on your A54. For everyday web changes, test localhost in your PC browser and the signed production app on the phone. [Android's device testing guide](https://developer.android.com/studio/run/device)
 
-The existing service worker can show OS notifications when the web client receives a foreground Realtime event and the user grants permission. Closed-app/background delivery needs a push subscription and server-side delivery pipeline; the Android manifest alone does not enable it. Verify notification attribution, denied permission handling, tapping into the correct conversation, and logout before releasing.
+## Current distribution
 
-## Update distribution
+The signed installer and release manifest are served at [BidBlitz 1.1.0](https://www.bidblitz.co.zw/downloads/BidBlitz-1.1.0.apk) and [Android release metadata](https://www.bidblitz.co.zw/downloads/android-release.json). Version 1.1.0 uses version code 2, package zw.co.bidblitz.app and a new signing certificate. A 1.0.0 user must download 1.1.0, uninstall 1.0.0 and install the new APK. Marketplace accounts and listings are stored online. Future updates must use the 1.1.0 signing key.
 
-The public release is controlled by android/distribution/release.json, not by the source version in app/build.gradle. Before increasing its versionCode, sign the new APK with the original signing key, verify package name/version/certificate with Android build tools and test installation over the prior APK. Split the signed APK bytes into the release directory, record the byte length, part count and SHA-256, then update release.json. The web build refuses to publish mismatched bytes and generates a public android-release.json plus the installer. App launch passes the numeric version code to the website; 1.0.0 is inferred only for a recognizable legacy TWA launch. Update prompts are optional and reappear after 24 hours; no update is shown before a higher signed release is staged. Native FCM is a separate integration requiring Firebase project configuration and secure token binding.
+The native launcher supports optional notifications and verified message links. Pairing requires a signed-in session, notification permission and a short-lived one-use code. Production delivery requires FIREBASE_SERVICE_ACCOUNT_JSON on the server. Test notification receipt, denial, opening the correct conversation and logout on a physical device.
 
-## Notification operations
+## Build and verify a release
 
-Web Push now registers an opt-in device and sends marketplace messages and listing review events via the existing Supabase trigger. Tap the notification or its action to open the correct conversation, listing, or staff review queue. Notification copy deliberately excludes private message text. Muted conversations do not receive background push. Email preferences and the existing message email cooldown remain unchanged until device delivery is confirmed; merely installing an APK is not evidence of an active subscription. Direct FCM integration and native application attribution require additional configuration and a signed Android update.
+Use the Gradle wrapper, JDK 17, SDK 36 and Build-Tools 35.0.0. Run `./gradlew :app:assembleRelease` from android on Linux or macOS. The unsigned output is under app/build/outputs/apk/release/. Use the repository's **Sign Android release** workflow on main with the android-release environment and its backed-up signing key.
 
-## Native Firebase delivery (unreleased)
-Android client configuration is included. Production server uses FIREBASE_SERVICE_ACCOUNT_JSON only; never commit the service account. Native pairing requires a signed-in browser session, a two-minute one-use code, Android permission, and device secret for token rotation. Native source must be built, signed with the original key, and tested before publication. Existing Web Push and email fallback stay available.
+Before publishing, check the package and version with `aapt dump badging`, then run `apksigner verify --verbose --print-certs` on the signed file. Match the active SHA-256 signer to [the app-link association](../public/.well-known/assetlinks.json). Test installation over the previous release and verify notifications on Android 13 or later. If Play App Signing is added, include the Play app-signing certificate in the association.
 
-## One-time signing-key transition for 1.1.0
-
-If the original key cannot be recovered, release 1.1.0 only with the owner's backed-up replacement key. Do not claim it is an in-place upgrade from 1.0.0. In GitHub Settings > Environments, create android-release, restrict deployments to main, and add environment secrets ANDROID_KEYSTORE_BASE64 (base64 of the keystore), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_PASSWORD, ANDROID_KEY_ALIAS. Never put these values in repository files or logs. Run Actions > Sign Android release manually from main. Download only the signed APK and its certificate/checksum report. Before publishing, verify the certificate, add its fingerprint to public/.well-known/assetlinks.json (preserve the previous fingerprint), test fresh installation and native notifications on Android, and stage the signed APK and metadata with reinstallBeforeVersionCode: 2. The current release remains 1.0.0 until verified signed bytes are available. Future versions must retain the replacement key.
+Increase the version code in app/build.gradle for a native release. Stage the verified signed APK in parts with its byte length and checksum in distribution/release.json. The web build checks the parts before generating the public installer and manifest. The app uses that manifest for optional update prompts.

@@ -1,6 +1,7 @@
 import { BackLink } from "@/components/ui/back-link";
 import Link from "next/link";
-import { Clock3, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
+import { readMarketplaceLink } from "@/lib/facebook-marketplace";
+import { ExternalLink, Clock3, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 
 import { ImageGallery, type GalleryImage } from "@/components/auction/image-gallery";
 import { Money } from "@/components/auction/money";
@@ -29,6 +30,7 @@ export function DirectListingDetail({ detail, images, related, moreFromSeller }:
   moreFromSeller: AuctionCardData[];
 }) {
   const { auction, viewerId, watched } = detail;
+  const description = auction.listing_kind === "SALE" ? readMarketplaceLink(auction.description) : { text: auction.description, url: null };
   const isOwner = viewerId === auction.seller_id;
   const serviceUnavailable = auction.listing_kind === "SERVICE" && auction.service_availability === "UNAVAILABLE";
   const serviceBusy = auction.listing_kind === "SERVICE" && auction.service_availability === "BUSY";
@@ -110,7 +112,13 @@ export function DirectListingDetail({ detail, images, related, moreFromSeller }:
             )}
             <section aria-labelledby="listing-description" className="space-y-2 border-t pt-5">
               <h2 id="listing-description" className="font-semibold">{auction.listing_kind === "SERVICE" ? "About this service" : "About this item"}</h2>
-              <p className="break-words whitespace-pre-line leading-7 text-muted-foreground">{auction.description}</p>
+              <p className="break-words whitespace-pre-line leading-7 text-muted-foreground">{description.text}</p>
+              {description.url && isAvailable && (
+                <a href={description.url} target="_blank" rel="ugc nofollow noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline underline-offset-4">
+                  View on Facebook Marketplace <ExternalLink aria-hidden className="size-4" />
+                </a>
+              )}
             </section>
           </section>
 
