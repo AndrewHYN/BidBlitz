@@ -268,4 +268,9 @@ describe("serializeJsonLd()", () => {
     expect(JSON.parse(serializeJsonLd(data))).toEqual(data);
   });
 });
- 
+
+it("describes services as services and omits offers for unavailable providers", () => {
+  const input = base({ isDirect: true, isService: true, status: "LISTED", endsAt: null });
+  expect(byType(auctionStructuredData(input), "Service").offers).toBeDefined();
+  expect(byType(auctionStructuredData({ ...input, serviceUnavailable: true }), "Service").offers).toBeUndefined();
+});

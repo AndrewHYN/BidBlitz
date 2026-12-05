@@ -3,11 +3,14 @@ import { detectInstalledVersion, validRelease, shouldOfferUpdate } from "./andro
 const release = { versionCode: 2, versionName: "1.1.0", sizeBytes: 3800000, downloadPath: "/downloads/BidBlitz-1.1.0.apk" };
 describe("Android releases", () => {
   it("recognizes versioned and legacy launches without inferring a browser version", () => {
-    expect(detectInstalledVersion("?source=bidblitz-android&appVersionCode=2", "", "1")).toBe(2);
-    expect(detectInstalledVersion("", "android-app://zw.co.bidblitz.app/", null)).toBe(1);
-    expect(detectInstalledVersion("", "", "2")).toBe(2);
-    expect(detectInstalledVersion("", "https://www.bidblitz.co.zw/", null)).toBeNull();
-    expect(detectInstalledVersion("?source=bidblitz-android&appVersionCode=invalid", "", null)).toBeNull();
+    expect(detectInstalledVersion("?source=bidblitz-android&appVersionCode=2", "", "1", "/")).toBe(2);
+    expect(detectInstalledVersion("", "android-app://zw.co.bidblitz.app/", null, "/")).toBe(1);
+    expect(detectInstalledVersion("", "", "2", "/messages")).toBe(2);
+    expect(detectInstalledVersion("", "https://www.bidblitz.co.zw/", null, "/")).toBeNull();
+    expect(detectInstalledVersion("?source=bidblitz-android&appVersionCode=invalid", "", null, "/")).toBeNull();
+  });
+  it("avoids a reinstall prompt on a cold native notification deep link", () => {
+    expect(detectInstalledVersion("", "android-app://zw.co.bidblitz.app/", null, "/notifications")).toBeNull();
   });
   it("offers only strictly newer releases and snoozes the same version", () => {
     const now = 10 * 86400000;

@@ -11,9 +11,10 @@ import {
   BrowseFilters,
   type BrowseFilterValues,
 } from "@/components/browse/browse-filters";
+import { SavedSearches } from "@/components/browse/saved-searches";
 import { BrowsePagination } from "@/components/browse/browse-pagination";
 
-export const metadata: Metadata = {
+const browseMetadata: Metadata = {
   title: "Browse listings",
   description:
     "Shop local listings across Zimbabwe, compare asking prices and contact independent sellers by private chat, WhatsApp or phone to arrange collection.",
@@ -36,6 +37,19 @@ function parsePage(value: string | undefined): number {
   const parsed = Number.parseInt(value ?? "", 10);
   if (!Number.isFinite(parsed) || parsed < 1) return 1;
   return Math.min(parsed, 10_000);
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<RawSearchParams> }): Promise<Metadata> {
+  const flat = flatten(await searchParams);
+  const page = parsePage(flat.page);
+  const filtered = ["kind", "q", "category", "condition", "min", "max", "location", "recent"].some(key => flat[key]) ||
+    Boolean(flat.sort && flat.sort !== "newest");
+  return {
+    ...browseMetadata,
+    title: page > 1 ? `Browse listings · Page ${page}` : browseMetadata.title,
+    alternates: { canonical: page > 1 && !filtered ? `/browse?page=${page}` : "/browse" },
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 
 /**
@@ -123,7 +137,7 @@ export default async function BrowsePage({
     <div className="page-container py-10 sm:py-14">
       <PageHeader
         title="Browse listings"
-        description="Browse item sales, auctions and hireable services across Zimbabwe."
+        description="Find items for sale and local services across Zimbabwe."
       />
 
       <div className="mt-6">
@@ -144,6 +158,8 @@ export default async function BrowsePage({
           {result.total} {result.total === 1 ? "listing" : "listings"}
         </p>
       </div>
+
+      <div className="mt-3"><SavedSearches filters={hasFilters ? values : undefined} categoryName={categories.find(c => c.slug === values.category)?.name} /></div>
 
       {result.error ? (
         <div className="mt-6">

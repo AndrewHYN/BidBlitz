@@ -9,7 +9,7 @@ export function MarketplaceViewTracker() {
   useEffect(() => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
-    if (pathname !== "/" && pathname !== "/browse" && !/^\/(listing|auction)\/[^/]+$/.test(pathname)) return;
+    if (pathname !== "/" && pathname !== "/browse" && pathname !== "/finds/under-50" && !/^\/(listing|auction)\/[^/]+$/.test(pathname)) return;
     void fetch("/api/marketplace-view", { method: "POST", keepalive: true }).catch(() => {});
   }, [pathname]);
   return null;

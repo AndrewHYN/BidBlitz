@@ -66,6 +66,8 @@ export type AuctionStructuredInput = {
   /** Raw auction status — the same value the bid panel receives. */
   status: string;
   isDirect?: boolean;
+  isService?: boolean;
+  serviceUnavailable?: boolean;
   /** ISO 4217 code, e.g. "USD". */
   currency: string;
   currentBidMinor: number | null;
@@ -119,8 +121,8 @@ export function auctionStructuredData(input: AuctionStructuredInput): JsonLd {
   const url = `${input.siteUrl}/listing/${input.id}`;
 
   const product: JsonLd = {
-    "@type": "Product",
-    "@id": `${url}#product`,
+    "@type": input.isService ? "Service" : "Product",
+    "@id": `${url}#${input.isService ? "service" : "product"}`,
     name: input.title,
     url,
   };
@@ -130,7 +132,7 @@ export function auctionStructuredData(input: AuctionStructuredInput): JsonLd {
   if (input.imageUrl) product.image = [input.imageUrl];
   if (input.categoryName) product.category = input.categoryName;
 
-  if (input.status === "LISTED" || isBiddable(input.status, input.endsAt, nowMs)) {
+  if ((input.status === "LISTED" && !(input.isService && input.serviceUnavailable)) || isBiddable(input.status, input.endsAt, nowMs)) {
     const priceMinor =
       input.currentBidMinor !== null
         ? input.currentBidMinor
@@ -158,7 +160,7 @@ export function auctionStructuredData(input: AuctionStructuredInput): JsonLd {
 
   const crumbs: JsonLd[] = [
     { "@type": "ListItem", position: 1, name: "BidBlitz", item: `${input.siteUrl}/` },
-    { "@type": "ListItem", position: 2, name: input.isDirect ? "Browse listings" : "Browse listings", item: `${input.siteUrl}/browse` },
+    { "@type": "ListItem", position: 2, name: "Browse listings", item: `${input.siteUrl}/browse` },
   ];
   if (input.categoryName) {
     crumbs.push({

@@ -29,11 +29,16 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
   useEffect(() => {
     if (context !== "app") return;
     let active = true;
+    const launch = new URL(window.location.href);
+    let checking = false;
+    let lastCheck = 0;
     async function checkRelease() {
+      if (checking || Date.now() - lastCheck < 15 * 60_000) return;
+      checking = true;
       try {
         let previous: string | null = null;
         try { previous = sessionStorage.getItem(INSTALLED_VERSION_KEY); } catch { /* unavailable */ }
-        const installed = detectInstalledVersion(location.search, document.referrer, previous);
+        const installed = detectInstalledVersion(launch.search, document.referrer, previous, launch.pathname);
         if (installed === null) return;
         if (active) setNativeVersion(installed >= 2);
         try { sessionStorage.setItem(INSTALLED_VERSION_KEY, String(installed)); } catch { /* unavailable */ }
@@ -41,11 +46,13 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
         if (!response.ok) return;
         const next: unknown = await response.json();
         if (active && validRelease(next)) {
+          lastCheck = Date.now();
           const now = Date.now();
           setRelease(shouldOfferUpdate(installed, next, Number(read("bidblitz:update-dismissed:" + next.versionCode)) || 0, now) ? next : null);
           setUpdateDismissed(previous => previous && now - previous.at < 24 * 60 * 60 * 1000 ? previous : null);
         }
-      } catch { /* App remains usable offline or if metadata is unavailable. */ }
+      } catch { /* Retry a failed check when the app next comes into view. */ }
+      finally { checking = false; }
     }
     void checkRelease();
     function onVisible() { if (document.visibilityState === "visible") void checkRelease(); }
@@ -67,7 +74,7 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
 
   const update = context === "app" && safePage && release && updateDismissed?.version !== release.versionCode ? release : null;
   const reinstall = !!update?.reinstallBeforeVersionCode && (() => {
-    try { return (detectInstalledVersion(location.search, document.referrer, sessionStorage.getItem(INSTALLED_VERSION_KEY)) ?? Infinity) < update.reinstallBeforeVersionCode; } catch { return false; }
+    try { return (detectInstalledVersion(location.search, document.referrer, sessionStorage.getItem(INSTALLED_VERSION_KEY), location.pathname) ?? Infinity) < update.reinstallBeforeVersionCode; } catch { return false; }
   })();
   const notify = context === "app" && safePage && !update && !!userId && offerNotifications && ignored !== notifyKey;
   function dismissUpdate() {
