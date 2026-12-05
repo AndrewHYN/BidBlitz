@@ -76,7 +76,7 @@ export function AccountMenu({ user }: { user: HeaderUser }) {
     <DropdownMenu onOpenChange={(open) => {
       if (open) {
         setPermission(currentPermission());
-        try { setNativeMenu(appContext === "app" && (detectInstalledVersion(location.search, document.referrer, sessionStorage.getItem(INSTALLED_VERSION_KEY)) ?? 0) >= 2); } catch { setNativeMenu(false); }
+        try { setNativeMenu(appContext === "app" && (detectInstalledVersion(location.search, document.referrer, sessionStorage.getItem(INSTALLED_VERSION_KEY), location.pathname) ?? 0) >= 2); } catch { setNativeMenu(false); }
         void chatPushEnabled().then(setPushEnabled).catch(() => setPushEnabled(false));
         if (!pending) setEmail(user.marketplaceEmailAlerts === true);
       }
