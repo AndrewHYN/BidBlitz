@@ -10,12 +10,12 @@ export function parseVersion(value: string | null): number | null {
   if (!value || !/^[1-9][0-9]{0,8}$/.test(value)) return null;
   return Number(value);
 }
-export function detectInstalledVersion(search: string, referrer: string, saved: string | null): number | null {
+export function detectInstalledVersion(search: string, referrer: string, saved: string | null, launchPath: string): number | null {
   const params = new URLSearchParams(search);
   if (params.get("source") === "bidblitz-android") return parseVersion(params.get("appVersionCode")) ?? parseVersion(saved);
-  // Legacy 1.0.0 did not send a version marker. Never infer a version from
-  // fullscreen alone, or from an ordinary browser or installed PWA.
-  return parseVersion(saved) ?? (isAppReferrer(referrer) ? 1 : null);
+  // 1.0.0 launched only the homepage. A cold notification or message deep
+  // link from a current APK carries no version, so wait for a marked launch.
+  return parseVersion(saved) ?? (launchPath === "/" && isAppReferrer(referrer) ? 1 : null);
 }
 export function validRelease(input: unknown): input is AndroidRelease {
   if (!input || typeof input !== "object") return false;

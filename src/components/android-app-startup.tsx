@@ -29,6 +29,7 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
   useEffect(() => {
     if (context !== "app") return;
     let active = true;
+    const launch = new URL(window.location.href);
     let checking = false;
     let lastCheck = 0;
     async function checkRelease() {
@@ -37,7 +38,7 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
       try {
         let previous: string | null = null;
         try { previous = sessionStorage.getItem(INSTALLED_VERSION_KEY); } catch { /* unavailable */ }
-        const installed = detectInstalledVersion(location.search, document.referrer, previous);
+        const installed = detectInstalledVersion(launch.search, document.referrer, previous, launch.pathname);
         if (installed === null) return;
         if (active) setNativeVersion(installed >= 2);
         try { sessionStorage.setItem(INSTALLED_VERSION_KEY, String(installed)); } catch { /* unavailable */ }
@@ -73,7 +74,7 @@ export function AndroidAppStartup({ userId }: { userId: string | null }) {
 
   const update = context === "app" && safePage && release && updateDismissed?.version !== release.versionCode ? release : null;
   const reinstall = !!update?.reinstallBeforeVersionCode && (() => {
-    try { return (detectInstalledVersion(location.search, document.referrer, sessionStorage.getItem(INSTALLED_VERSION_KEY)) ?? Infinity) < update.reinstallBeforeVersionCode; } catch { return false; }
+    try { return (detectInstalledVersion(location.search, document.referrer, sessionStorage.getItem(INSTALLED_VERSION_KEY), location.pathname) ?? Infinity) < update.reinstallBeforeVersionCode; } catch { return false; }
   })();
   const notify = context === "app" && safePage && !update && !!userId && offerNotifications && ignored !== notifyKey;
   function dismissUpdate() {
