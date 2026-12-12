@@ -1,4 +1,5 @@
 import type { EmailContent } from "./layout";
+import { campaignContent } from "@/lib/marketing/email-campaign";
 
 /**
  * The email catalog: every transactional email BidBlitz can send, as data.
@@ -34,6 +35,8 @@ const txLink = (appUrl: string) => `${appUrl}/dashboard/transactions`;
 const helpLink = (appUrl: string) => `${appUrl}/help`;
 
 export const EMAIL_TEMPLATES: Record<string, EmailTemplate> = {
+  marketing_campaign: { key:"marketing_campaign", critical:false, subject:d=>d.subject, content:campaignContent },
+  marketing_campaign_test: { key:"marketing_campaign_test", critical:false, subject:d=>d.subject, content:campaignContent },
   dispute_staff_required: {
     key: "dispute_staff_required",
     critical: true,

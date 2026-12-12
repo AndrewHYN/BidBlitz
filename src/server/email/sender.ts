@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient, hasAdminCredentials } from "@/lib/supabase/admin";
 import { getTemplate } from "./catalog";
 import { renderEmail } from "./layout";
+import { hasMarketingConsent } from "@/lib/marketing/email-campaign";
 
 /**
  * Email delivery: a durable outbox in Postgres, Resend on the wire.
@@ -150,6 +151,23 @@ export async function dispatchEmailOutbox(limit = 25, specificJobId?: string): P
       try {
         const template = getTemplate(job.template_key);
         if (!template) { await update({ status: "FAILED", last_error: "unknown template" }); summary.failed++; continue; }
+        if (job.template_key === "marketing_campaign" || job.template_key === "marketing_campaign_test") {
+          const {data:uid,error:lookupError}=await admin.rpc("email_recipient_id",{p_email:job.recipient});
+          if(lookupError) throw new Error("recipient lookup unavailable");
+          if(typeof uid!=="string" || uid!==job.payload.recipientId){
+            await update({status:"SKIPPED",last_error:"recipient no longer verified"});summary.skipped++;continue;
+          }
+          if(job.template_key==="marketing_campaign"){
+            const [p,profile]=await Promise.all([
+              admin.from("notification_preferences").select("marketplace_activity,marketing_opt_in_at,marketing_opt_out_at").eq("user_id",uid).maybeSingle(),
+              admin.from("profiles").select("email_verified,is_banned").eq("id",uid).maybeSingle(),
+            ]);
+            if(p.error||profile.error) throw new Error("marketing consent lookup unavailable");
+            if(!hasMarketingConsent(p.data)||profile.data?.email_verified!==true||profile.data?.is_banned!==false){
+              await update({status:"SKIPPED",last_error:"marketing consent or eligibility revoked"});summary.skipped++;continue;
+            }
+          }
+        }
         if (!template.critical && template.preference) {
           // Resolve the CURRENT verified recipient, even for old rows. Do not
           // send optional mail if we cannot establish whose preferences apply.
