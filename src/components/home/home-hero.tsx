@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LayoutGrid, Plus, Search } from "lucide-react";
+import { ArrowUpRight, LayoutGrid, Plus, Search, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -30,7 +30,19 @@ export function HomeHero({ locationPicker }: { locationPicker: React.ReactNode }
           </Button>
         </div>
       </div>
-      <Link href="/finds/under-50" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Shop finds for US$50 and under</Link>
+      <Link
+        href="/finds/under-50"
+        className="group flex min-h-16 items-center gap-3 rounded-xl border border-primary/25 bg-primary/[0.06] px-3 py-3 text-foreground shadow-sm transition-colors hover:border-primary/50 hover:bg-primary/[0.10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:px-4"
+      >
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+          <Tag className="size-5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold leading-5">Budget finds</span>
+          <span className="block text-xs leading-5 text-muted-foreground">Great finds for US$50 or less</span>
+        </span>
+        <ArrowUpRight className="size-5 shrink-0 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+      </Link>
     </section>
   );
 }
