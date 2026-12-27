@@ -54,6 +54,12 @@ describe("email reliability",()=>{
     const fetcher=vi.fn();vi.stubGlobal("fetch",fetcher);
     expect((await dispatchEmailOutbox(1)).skipped).toBe(1);expect(fetcher).not.toHaveBeenCalled();
   });
+  it("skips a marketing job after opt-out",async()=>{
+    rpc.mockResolvedValueOnce({data:[{...baseJob,template_key:"marketing_campaign",payload:{recipientId:"u-1"}}],error:null}).mockResolvedValueOnce({data:"u-1",error:null});
+    from.mockImplementation((table:string)=>table==="notification_preferences"?{select:()=>({eq:()=>({maybeSingle:async()=>({data:{marketplace_activity:false,marketing_opt_in_at:"2026-01-01"},error:null})})})}:table==="profiles"?{select:()=>({eq:()=>({maybeSingle:async()=>({data:{email_verified:true,is_banned:false},error:null})})})}:{update});
+    const fetcher=vi.fn();vi.stubGlobal("fetch",fetcher);
+    expect((await dispatchEmailOutbox(1)).skipped).toBe(1);expect(fetcher).not.toHaveBeenCalled();
+  });
   it("backs off exponentially and respects retry-after",()=>{
     expect(retryDelayMs(1)).toBe(60000);expect(retryDelayMs(3)).toBe(240000);expect(retryDelayMs(1,"120")).toBe(120000);
   });

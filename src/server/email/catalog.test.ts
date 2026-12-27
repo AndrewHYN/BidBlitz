@@ -84,13 +84,21 @@ describe("email catalog", () => {
     expect(critical).toContain("dispute_staff_required");
     expect(critical).toContain("auction_cancelled");
     const optional = Object.values(EMAIL_TEMPLATES).filter((t) => !t.critical);
-    expect(optional.map((t) => t.key)).toEqual(["outbid", "listing_message"]);
+    expect(optional.map((t) => t.key)).toEqual(["marketing_campaign", "marketing_campaign_test", "outbid", "listing_message"]);
     expect(EMAIL_TEMPLATES.listing_message.preference).toBe("listing_message_alerts");
-    for (const t of optional) {
+    for (const t of optional.filter(t=>!t.key.startsWith("marketing_campaign"))) {
       expect(t.preference, `${t.key} gates on a preference`).toBeTruthy();
     }
   });
 
+  it("renders the marketing template with a settings link", () => {
+    const template = getTemplate("marketing_campaign")!;
+    const content = template.content({subject:"List an item",headline:"Sell today",body:"Find local buyers.",cta:"List",destination:"sell",campaignId:"test"}, "https://bidblitz.co.zw");
+    const rendered = renderEmail(content,"https://bidblitz.co.zw");
+    expect(rendered.html).toContain("Manage or unsubscribe");
+    expect(rendered.text).toContain("https://bidblitz.co.zw/settings#marketing-email");
+    expect(content.cta?.href).toContain("utm_medium=email");
+  });
   it("never exposes internal notes, reporter identities or raw secrets in copy", () => {
     for (const [key, data] of Object.entries(DATA)) {
       const template = getTemplate(key);
