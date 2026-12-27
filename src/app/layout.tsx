@@ -23,7 +23,7 @@ export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 const siteUrl = SITE_URL;
 const siteTitle = "BidBlitz Zimbabwe | Buy & Sell Locally";
-const siteDescription = "Browse products and services across Zimbabwe, post your own listing, or message a seller on BidBlitz.";
+const siteDescription = "Buy and sell locally across Zimbabwe. Browse real listings, compare prices, contact sellers directly, or post your item for free on BidBlitz.";
 
 /**
  * Site-wide defaults, deliberately NOT stating an explicit
