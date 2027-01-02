@@ -11,6 +11,7 @@ Apply order is the filename prefix:
 | `20260924000005_indexes.sql` | Discovery/search indexes |
 | `20260924000006_fix_protect_trigger.sql` | Make `auctions_protect_state` invoker-scoped and stop it blocking `bid_count` (no bid could be recorded before this) |
 | `20260924000007_notifications_selfservice.sql` | Restore the UPDATE grant behind `notifications_mark_read` (mark-as-read 403'd) |
+| `20270102000000_marketplace_reminder_notifications.sql` | Add a consent-gated seller reminder notification and background push delivery. |
 | `20260924000008_image_count_derived.sql` | `image_count` derived from `auction_images` by trigger; clients lose the write (publish was impossible before this) |
 | `20260924000009_seed_categories.sql` | Seed the 10-row category taxonomy — the table was created empty, so the sell form had nothing to pick |
 | `20260924000010_release_security_hardening.sql` | Pre-launch advisor pass: internal functions moved to a non-exposed `private` schema, `search_path = ''` on every function we own, least-privilege EXECUTE grants, `(select auth.uid())` in all policies, admin-policy merge, four FK indexes, duplicate index dropped, `pg_trgm` → `extensions` (see ADR-010) |
