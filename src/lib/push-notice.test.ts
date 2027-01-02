@@ -15,6 +15,17 @@ describe("push notice", () => {
     expect(describePush({ id, type: "STAFF_REVIEW_REQUIRED", payload: {} })?.url).toBe("/admin/listings");
     expect(describePush({ id, type: "REVIEW_REJECTED", auction_id: "https://evil.example", payload: {} })?.url).toBe("/notifications");
   });
+  it("routes marketplace reminders to seller listing management", () => {
+    const result = describePush({
+      id,
+      type: "MARKETPLACE_REMINDER",
+      payload: { title: "Ready to make another sale?", message: "Check your listings." },
+    });
+    expect(result?.url).toBe("/dashboard/selling");
+    expect(result?.title).toBe("Ready to make another sale?");
+    expect(result?.body).toBe("Check your listings.");
+    expect(result?.actionLabel).toBe("Review listings");
+  });
   it("rejects invalid chat routes and unsupported events", () => {
     expect(describePush({ id, type: "NEW_MESSAGE", payload: { listingChatId: "//evil.example" } })).toBeNull();
     expect(describePush({ id, type: "UNKNOWN", payload: {} })).toBeNull();

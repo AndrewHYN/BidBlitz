@@ -37,7 +37,7 @@ export type NotificationType =
   | "STAFF_REVIEW_REQUIRED" | "PROMOTION_REQUESTED" | "PROMOTION_APPROVED" | "PROMOTION_REJECTED"
   | "DELIVERY_CONFIRMED" | "PAYOUT_SENT" | "PAYOUT_SETUP_REQUIRED" | "PAYOUT_ATTENTION"
   | "DISPUTE_OPENED" | "DISPUTE_MESSAGE" | "DISPUTE_STATUS_CHANGED"
-  | "DISPUTE_STAFF_REQUIRED" | "DISPUTE_RESOLVED";
+  | "DISPUTE_STAFF_REQUIRED" | "DISPUTE_RESOLVED" | "MARKETPLACE_REMINDER";
 
 export type DisputeStatus =
   | "OPEN" | "WAITING_FOR_BUYER" | "WAITING_FOR_SELLER" | "UNDER_REVIEW" | "RESOLVED";
@@ -183,6 +183,20 @@ export interface Database {
         };
         Insert: { id?: string; user_id: string; type: NotificationType; auction_id?: string | null; payload?: Json; read_at?: string | null };
         Update: { read_at?: string | null };
+      };
+      notification_preferences: {
+        Row: {
+          user_id: string;
+          updated_at: string;
+          outbid: boolean;
+          ending_soon: boolean;
+          marketplace_activity: boolean;
+          marketing_opt_in_at: string | null;
+          marketing_opt_out_at: string | null;
+          listing_message_alerts: boolean;
+        };
+        Insert: never;
+        Update: never;
       };
       fee_settings: {
         Row: { id: number; fee_bps: number; min_fee_minor: number; currency: string; updated_at: string };

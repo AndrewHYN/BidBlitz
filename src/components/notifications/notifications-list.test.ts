@@ -46,6 +46,21 @@ describe("marketplace notifications", () => {
     expect(row({ type: "REVIEW_APPROVED" })).toContain('href="/listing/listing-1"');
     expect(row({ type: "REVIEW_REQUEST", payload: { transaction_id: "tx" } })).toContain('/dashboard/transactions#review-tx');
   });
+  it("renders seller marketplace reminders with a direct link to listing management", () => {
+    const reminder = row({
+      type: "MARKETPLACE_REMINDER",
+      auction_id: null,
+      listingKind: null,
+      payload: {
+        title: "Ready to make another sale?",
+        message: "List something new or check that your current listings are up to date.",
+      },
+    });
+    expect(reminder).toContain("Ready to make another sale?");
+    expect(reminder).toContain("check that your current listings are up to date");
+    expect(reminder).toContain('href="/dashboard/selling"');
+    expect(reminder).toContain("Review listings");
+  });
   it("exposes read status in text as well as style", () => {
     expect(row({})).toContain('Unread</span>');
     expect(row({ read_at: "2026-11-20T14:00:00Z" })).toContain('Read</span>');
