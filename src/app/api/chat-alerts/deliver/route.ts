@@ -18,6 +18,17 @@ export async function POST(request: Request) {
   const { data: n, error } = await admin.from("notifications").select("user_id,type,payload,read_at,created_at,auction_id").eq("id", id).maybeSingle();
   if (error) return json({ ok: false }, 503);
   if (!n || n.read_at || Date.now() - Date.parse(n.created_at) > 30 * 60_000) return json({ ok: true, skipped: true });
+  // Promotional reminders require explicit, current marketplace-activity consent.
+  if (n.type === "MARKETPLACE_REMINDER") {
+    const { data: prefs, error: prefError } = await admin.from("notification_preferences")
+      .select("marketplace_activity,marketing_opt_in_at")
+      .eq("user_id", n.user_id)
+      .maybeSingle();
+    if (prefError) return json({ ok: false }, 503);
+    if (!prefs?.marketplace_activity || !prefs.marketing_opt_in_at) {
+      return json({ ok: true, skipped: true });
+    }
+  }
   const notice = describePush({ id, ...n });
   if (!notice) return json({ ok: true, skipped: true });
   if (notice.url.startsWith("/messages/")) {
