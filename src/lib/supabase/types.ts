@@ -184,6 +184,20 @@ export interface Database {
         Insert: { id?: string; user_id: string; type: NotificationType; auction_id?: string | null; payload?: Json; read_at?: string | null };
         Update: { read_at?: string | null };
       };
+      notification_preferences: {
+        Row: {
+          user_id: string;
+          updated_at: string;
+          outbid: boolean;
+          ending_soon: boolean;
+          marketplace_activity: boolean;
+          marketing_opt_in_at: string | null;
+          marketing_opt_out_at: string | null;
+          listing_message_alerts: boolean;
+        };
+        Insert: never;
+        Update: never;
+      };
       fee_settings: {
         Row: { id: number; fee_bps: number; min_fee_minor: number; currency: string; updated_at: string };
         Insert: never;
