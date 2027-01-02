@@ -350,6 +350,15 @@ function describe(
         threadId: transactionId,
       };
     }
+    case "MARKETPLACE_REMINDER":
+      return {
+        headline: typeof p.title === "string" ? p.title : "Ready to make another sale?",
+        detail: typeof p.message === "string"
+          ? p.message
+          : "List something new or check that your current listings are up to date.",
+        href: "/dashboard/selling",
+        actionLabel: "Review listings",
+      };
     case "NEW_MESSAGE": {
       const transactionId = typeof p.transactionId === "string" ? p.transactionId : null;
       const chatId = typeof p.listingChatId === "string" ? p.listingChatId : null;
